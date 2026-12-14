@@ -8,7 +8,9 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", event => {
     if (event.request.method !== "GET" || new URL(event.request.url).origin !== location.origin) return;
-    event.respondWith(fetch(event.request).then(response => {
+    // GitHub Pages lets the browser reuse a page for 10 minutes; a page asks the server every time, so a publish shows on the next load.
+    const request = event.request.mode === "navigate" ? fetch(event.request.url, { cache: "no-cache" }) : fetch(event.request);
+    event.respondWith(request.then(response => {
         if (response.ok) {
             const copy = response.clone();
             caches.open(cacheName).then(cache => cache.put(event.request, copy));
