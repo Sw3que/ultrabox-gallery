@@ -17,7 +17,7 @@ The app is the same as the website, so it updates by itself and is free.
 ## What you can do
 
 - **Listen** to any sound, beat or track right in the page; **Open** starts it as a new song in UltraBox.
-- **Add sounds to your own song.** On a PC, press **Open editor here** (top right): UltraBox opens beside the gallery, and **Add** puts a sound or beat straight into your song.
+- **Add sounds to your own song.** On a PC, press **Open editor here** (top right): UltraBox opens beside the gallery, and **Add** puts a sound or beat straight into your song. **In editor** on a track opens the whole track there to change it.
   On a phone, paste your song's link into **Your song**, press **Add** on the sounds you want, then **Open in UltraBox**.
 - **Beats:** switch parts on or off, swap sounds, change volume, tempo and key, then add the beat to your song.
 - **Share** a beat or a collection of sounds with a link.
