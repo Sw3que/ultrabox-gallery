@@ -223,7 +223,8 @@
   @media (max-width: 760px) { #rail { display: none; } html { scrollbar-width: auto; } body { padding-right: 0; } }
 
 
-  #dock-editor { border-color: var(--accent); color: var(--accent); }
+  /* In the sticky search bar at the top, so it can be reached from anywhere on the page. */
+  #dock-editor { border-color: var(--accent); color: var(--accent); white-space: nowrap; }
   @media (min-width: 1101px) { body.editor-open { padding-right: calc(26px + var(--editor-width, 780px)); } }
   body.editor-open #dock-editor { display: none; }
   #editor-panel { position: fixed; top: 0; bottom: 0; right: 26px; width: var(--editor-width, 780px); z-index: 2; display: flex; flex-direction: column; background: #000; border-left: 1px solid var(--line); }
@@ -316,6 +317,7 @@
     <span id="song-buttons" hidden><button id="rename-song" type="button">Rename</button> <button id="delete-song" type="button">Delete</button> <button id="share-song" class="share-link" type="button" title="Copy a link to this collection">Share</button></span>
     <label class="sort">Sort <select id="sort"><option value="normal">Normal</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="favourites">Favourites first</option><option value="name">A–Z</option></select></label>
     <input type="search" id="search" placeholder="Search: kick, echo, supersaw, Night Drive">
+    <button type="button" id="dock-editor">Open editor here</button>
   </div>
   <div id="picker" hidden>
     <h4>Collections</h4>
@@ -325,7 +327,7 @@
   <div id="share-banner" hidden><span id="share-text"></span><button type="button" id="share-accept" hidden></button><button type="button" id="share-close">Close</button></div>
   <div class="song-box">
     <label>Your song <input type="text" id="song-link" placeholder="https://ultraabox.github.io/#..." spellcheck="false"></label>
-    <span class="song-box-buttons"><button type="button" id="paste-song">Paste</button><button type="button" id="copy-song" hidden>Copy link</button><button type="button" id="dock-editor">Open editor here</button></span>
+    <span class="song-box-buttons"><button type="button" id="paste-song">Paste</button><button type="button" id="copy-song" hidden>Copy link</button></span>
     <span id="song-info"></span>
     <label id="bar-range" hidden>Bars <input type="number" id="first-bar" min="1" value="1"> to <input type="number" id="last-bar" min="1" value="1"></label>
   </div>
@@ -5262,7 +5264,7 @@
       <b>Add to taskbar</b> icon at the right of the address bar instead. On a phone, use the browser's <b>Add to Home screen</b>. It updates itself, and sounds you have listened to before still play without internet.</li>
     <li><b>+</b> puts a sound in one of your collections, groups of sounds you pick; they are in the menu under Collections.</li>
     <li>Click a heading in the side menu (Sounds, Tracks, Categories, Genres, Collections) to fold it open or shut; this browser remembers which are open.</li>
-    <li>On a PC, the easiest way to make a song: press <b>Open editor here</b> next to <b>Your song</b>. UltraBox opens on the right, with the song from Your song in it (or a new one).
+    <li>On a PC, the easiest way to make a song: press <b>Open editor here</b>, right of the search bar at the top. UltraBox opens on the right, with the song from <b>Your song</b> in it (or a new one).
       <b>Add</b> on a sound and <b>Add to song</b> on a beat now put it straight into that song; <b>Ctrl+Z</b> in the editor takes it back. Drag the editor's left edge to make it wider.
       Your song keeps following the editor, so <b>Copy link</b> saves your work; UltraBox's File menu works as usual.</li>
     <li>On a phone, to use sounds in your own song: in UltraBox, choose <b>File</b> then <b>Copy Song URL</b> (or copy the whole address bar), and press <b>Paste</b> next to <b>Your song</b> at the top.
@@ -5721,7 +5723,7 @@ const tracksClient = function tracksClient({ tracks, state, save, play, stop, is
     const empty = panel.querySelector(".tracks-empty");
     const form = panel.querySelector(".own-track");
     const error = panel.querySelector(".own-error");
-    state.savedTracks ??= tracks.filter(t => t.liked).map(t => t.id);
+    state.savedTracks ??= [];
     state.ownTracks ??= [];
     state.deletedTracks ??= [];
     state.deletedSounds ??= [];
