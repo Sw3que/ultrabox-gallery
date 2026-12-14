@@ -4,26 +4,81 @@ Sounds, preset beats and whole tracks for [UltraBox](https://ultraabox.github.io
 
 ## ▶ [Open the gallery](https://sw3que.github.io/ultrabox-gallery/)
 
-**https://sw3que.github.io/ultrabox-gallery/**: nothing to download. New sounds show up by themselves (marked **New**).
+**https://sw3que.github.io/ultrabox-gallery/**
+
+Nothing to download or sign up for. New sounds show up by themselves, marked **New**.
+
+![The gallery: a menu on the left, sound cards on the right](docs/sounds.png)
+
+## Getting started
+
+1. **Open the gallery** with the link above.
+2. **Pick something in the menu** on the left: *All sounds*, *Beats* or *All tracks*. *Categories* and *Genres* narrow the list down, and the search box finds sounds by name.
+3. **Press Listen** on a card to hear it. Press it again to stop.
+4. **Press ☆** on sounds you like. They are collected under *Favourites*.
+5. **Press Open** to start that sound, beat or track as a new song in UltraBox.
+
+## Put sounds into your own song
+
+### On a PC: the editor beside the gallery
+
+1. Press **Open editor here** (top right). UltraBox opens on the right side of the page.
+2. Press **Add** on any sound. It appears as a new channel in your song, and in the channel list under **Your song**.
+3. Made a mistake? Press **Ctrl+Z** in the editor, or **✕** next to the channel.
+4. When you are done, save your song in UltraBox with **File**, or press **Copy link** to keep the song's link.
+
+![The editor open beside the gallery, with two sounds added](docs/editor.png)
+
+Already have a song? Press **Paste** next to **Your song** with your song's link copied, and the sounds you add go into that song.
+
+### On a phone: through the song link
+
+1. In UltraBox, copy your song's link (**File → Copy Song URL**).
+2. In the gallery, press **Paste** next to **Your song**.
+3. Press **Add** on the sounds you want. A bar at the bottom shows what was added, with **Undo**.
+4. Press **Open in UltraBox** to continue with your song there.
+
+<img src="docs/phone-added.png" alt="The gallery on a phone after adding a sound" width="300">
+
+## Beats
+
+*Beats* in the menu holds ready-made drum and bass patterns.
+
+- Tick a part on or off, pick another sound for it, or change its volume.
+- **▶** plays one part alone. **⧉** copies a part so you can paste it into another beat.
+- Change **Tempo** (speed) and **Key** (the musical note the beat is built on).
+- **Add to song** puts the beat into the song under **Your song**. **In editor** opens it in the editor beside the gallery. **Share** copies a link to the beat as you set it up.
+
+![The Beats page](docs/beats.png)
+
+## Tracks
+
+*All tracks* holds whole songs made from the gallery's sounds.
+
+- **Listen** plays the track, with a progress bar.
+- **Edit** lets you switch channels off, swap their sounds and change volumes, without changing the original.
+- **In editor** opens the track in the editor beside the gallery. **Open** opens it in UltraBox.
+- **☆** saves a track under *Saved tracks*.
+
+![The Tracks page](docs/tracks.png)
 
 ## Install it as an app
 
-- **PC, Edge or Chrome:** open the gallery and press **Install as app** at the bottom of the menu. It gets its own window and taskbar icon.
-- **PC, Firefox (Windows):** open the gallery and click the **Add to taskbar** icon at the right of the address bar (pressing **Install as app** shows how).
-- **Phone:** open the gallery and choose **Add to Home screen** in the browser's menu.
+The app is the same as the website: it is free and updates by itself. It gets its own window and icon, and it still works when you are offline.
 
-The app is the same as the website, so it updates by itself and is free.
+- **PC, Edge or Chrome:** press **Install as app** at the bottom of the menu, then **Install**.
+- **PC, Firefox (Windows):** click the **Add to taskbar** icon at the right end of the address bar. Press **Install as app** in the gallery to see these steps.
+- **iPhone (Safari):** tap the **Share** button, then **Add to Home Screen**.
+- **Android (Chrome):** tap the **⋮** menu, then **Add to Home screen** or **Install app**.
 
-## What you can do
+<img src="docs/install.png" alt="The Install as app button, with the steps for Firefox" width="220">
 
-- **Listen** to any sound, beat or track right in the page; **Open** starts it as a new song in UltraBox.
-- **Add sounds to your own song.** On a PC, press **Open editor here** (top right): UltraBox opens beside the gallery, and **Add** puts a sound or beat straight into your song. **In editor** on a track opens the whole track there to change it.
-  On a phone, paste your song's link into **Your song**, press **Add** on the sounds you want, then **Open in UltraBox**.
-- **Beats:** switch parts on or off, swap sounds, change volume, tempo and key, then add the beat to your song.
-- **Share** a beat or a collection of sounds with a link.
+## Your favourites are kept in your browser
 
-Favourites, collections and saved tracks are kept in your own browser. **Export** saves them to a file and **Import** loads it, for example on another device.
-**How to use** at the bottom of the page explains everything step by step.
+Favourites, collections, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
+To move them to another device or browser, press **Export** at the bottom of the menu to save a file, then **Import** that file on the other device.
+
+**How to use** at the bottom of the menu explains every button step by step, and **Glossary** explains the music words.
 
 ## Credits
 
