@@ -9,7 +9,7 @@ Sounds, preset beats and whole tracks for [UltraBox](https://ultraabox.github.io
 ## Install it as an app
 
 - **PC, Edge or Chrome:** open the gallery and press **Install as app** at the bottom of the menu. It gets its own window and taskbar icon.
-- **PC, Firefox (Windows):** open the gallery and click the **Add to taskbar** icon at the right of the address bar.
+- **PC, Firefox (Windows):** open the gallery and click the **Add to taskbar** icon at the right of the address bar (pressing **Install as app** shows how).
 - **Phone:** open the gallery and choose **Add to Home screen** in the browser's menu.
 
 The app is the same as the website, so it updates by itself and is free.
