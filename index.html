@@ -256,12 +256,18 @@
   #dock-editor { border-color: var(--accent); color: var(--accent); white-space: nowrap; }
   @media (min-width: 1101px) { body.editor-open { padding-right: calc(26px + var(--editor-width, 780px)); } }
   body.editor-open #dock-editor { display: none; }
+  @media (min-width: 1101px) { body.editor-open.editor-left { padding-left: var(--editor-width, 780px); padding-right: 26px; } }
   #editor-panel { position: fixed; top: 0; bottom: 0; right: 26px; width: var(--editor-width, 780px); z-index: 2; display: flex; flex-direction: column; background: #000; border-left: 1px solid var(--line); }
+  body.editor-left #editor-panel { left: 0; right: auto; border-left: none; border-right: 1px solid var(--line); }
+  body.editor-left .editor-bar { padding: 6px 0 6px 10px; }
+  /* The grip stays on the edge that faces the gallery. */
+  body.editor-left .editor-grip { order: 1; border-right: none; border-left: 1px solid var(--line); }
   .editor-bar { display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 0; background: var(--card); border-bottom: 1px solid var(--line); }
   .editor-grip { align-self: stretch; width: 12px; cursor: ew-resize; border-right: 1px solid var(--line); }
   .editor-grip:hover, #editor-panel.resizing .editor-grip { background: var(--accent); }
   .editor-tip { flex: 1; color: var(--muted); font-size: 13px; }
   #close-editor { padding: 4px 12px; border-radius: 999px; }
+  #swap-editor { display: flex; align-items: center; padding: 4px 10px; border-radius: 999px; }
   #editor-frame { flex: 1; width: 100%; border: none; }
   #editor-panel.resizing #editor-frame { pointer-events: none; }
   /* Too narrow for both side by side: the editor waits until the window is wide again. */
@@ -5913,7 +5919,7 @@
     <li><b>+</b> puts a sound in one of your collections, groups of sounds you pick; they are in the menu under Collections.</li>
     <li>No mouse wheel? Hold the left mouse button on an empty spot (a card’s background, the space between cards, the side menu) and drag up or down to scroll.</li>
     <li>Click a heading in the side menu (Sounds, Tracks, Categories, Genres, Collections) to fold it open or shut; this browser remembers which are open.</li>
-    <li>On a PC, the easiest way to make a song: press <b>Open editor here</b>, right of the search bar at the top. UltraBox opens on the right, with the song from <b>Your song</b> in it (or a new one).
+    <li>On a PC, the easiest way to make a song: press <b>Open editor here</b>, right of the search bar at the top. UltraBox opens on the right, with the song from <b>Your song</b> in it (or a new one). The ⇄ button in the editor's top bar moves it to the left side and the gallery to the right; press it again to swap back.
       <b>Add</b> on a sound and <b>Add to song</b> on a beat now put it straight into that song; <b>Ctrl+Z</b> in the editor takes it back. Drag the editor's left edge to make it wider.
       Your song keeps following the editor, so <b>Copy link</b> saves your work; UltraBox's File menu works as usual.
       <b>In editor</b> on a track opens that track (with your Edit changes) in the editor, to change it further.</li>
@@ -5945,6 +5951,11 @@
       <span class="editor-grip" title="Drag to make the editor wider or narrower"></span>
       <b>UltraBox</b>
       <span class="editor-tip">Ctrl+Z in the editor undoes an Add</span>
+      <button type="button" id="swap-editor" title="Move the editor to the other side of the gallery" aria-label="Move the editor to the other side of the gallery">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/>
+        </svg>
+      </button>
       <button type="button" id="close-editor">Close editor</button>
     </div>
     <iframe id="editor-frame" title="UltraBox editor"></iframe>
@@ -7143,6 +7154,7 @@ const deletedClient = function deletedClient({ state, save }) {
 const editorPanelClient = function editorPanelClient({ songBox }) {
     const widthKey = "ultrabox-gallery-editor-width";
     const openKey = "ultrabox-gallery-editor-open";
+    const sideKey = "ultrabox-gallery-editor-side";
     const panel = document.getElementById("editor-panel");
     const frame = document.getElementById("editor-frame");
     const send = (text, newSong) => frame.contentWindow.postMessage({ type: "gallery-set-song", text, newSong }, "*");
@@ -7153,6 +7165,8 @@ const editorPanelClient = function editorPanelClient({ songBox }) {
         return clamped;
     };
     setWidth(Number(localStorage.getItem(widthKey)) || 780);
+    const onLeft = () => document.body.classList.contains("editor-left");
+    document.body.classList.toggle("editor-left", localStorage.getItem(sideKey) === "left");
 
     function open() {
         // The editor is loaded once and kept while the panel is shut, so its undo history and view survive.
@@ -7175,6 +7189,10 @@ const editorPanelClient = function editorPanelClient({ songBox }) {
     });
     document.getElementById("dock-editor").addEventListener("click", open);
     document.getElementById("close-editor").addEventListener("click", close);
+    document.getElementById("swap-editor").addEventListener("click", () => {
+        document.body.classList.toggle("editor-left");
+        localStorage.setItem(sideKey, onLeft() ? "left" : "right");
+    });
 
     const grip = panel.querySelector(".editor-grip");
     grip.addEventListener("pointerdown", event => {
@@ -7183,9 +7201,11 @@ const editorPanelClient = function editorPanelClient({ songBox }) {
         panel.classList.add("resizing");
         const startX = event.clientX;
         const startWidth = panel.getBoundingClientRect().width;
-        const move = e => setWidth(startWidth + startX - e.clientX);
+        // Dragging towards the gallery widens the editor, whichever side it is on.
+        const widthAt = e => startWidth + (onLeft() ? e.clientX - startX : startX - e.clientX);
+        const move = e => setWidth(widthAt(e));
         const up = e => {
-            localStorage.setItem(widthKey, String(setWidth(startWidth + startX - e.clientX)));
+            localStorage.setItem(widthKey, String(setWidth(widthAt(e))));
             panel.classList.remove("resizing");
             grip.removeEventListener("pointermove", move);
             grip.removeEventListener("pointerup", up);
