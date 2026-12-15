@@ -13704,7 +13704,7 @@
     <li><b>Listen</b> plays a sound or beat right here. <b>Open</b> opens it in UltraBox as a new song.
       The <b>Volume</b> slider under a sound makes it louder or softer for Listen, Add and Open; <b>↺</b> next to it (or a double-click) puts it back to 0. The speaker icon mutes the sound (so does dragging the slider all the way down); press it again for the volume you had before.</li>
     <li><b>☆</b> makes a sound one of your favourites.
-      <b>New</b> in the menu (with a New label on each card) lists the sounds added since your last visit. New tracks get the label too. It goes away once you click or play another card.</li>
+      <b>New</b> in the menu (with a New label on each card) lists the sounds added since your last visit. New tracks get the label too. It goes away once you click or play another card; the sound stays on the New page until you leave it.</li>
     <li><b>Install as app</b> (in the menu) gives the gallery its own window and taskbar icon, or an icon on your phone's home screen. In Edge or Chrome it installs straight away;
       in other browsers it shows the steps for that browser (in Firefox on Windows: the <b>Add to taskbar</b> icon in the address bar). It updates itself, and sounds you have listened to before still play without internet. Once it is installed, <b>I've installed it, hide this button</b> under the steps takes the button away (Settings can bring it back).</li>
     <li><b>⋯</b> on a sound card opens its menu. <b>Listen plays</b> picks what Listen plays: the sound's <b>Original</b> tune, <b>One note</b>, a <b>Melody</b> or a <b>Chord</b>
@@ -15769,6 +15769,13 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     const cardById = id => cards.find(c => c.dataset.id === id);
     const newness = newSoundsClient();
     const isNew = card => newness.isNew(card.dataset.id, card.dataset.added);
+    // The New page keeps the cards it opened with until it is left (every page change makes a new view object), so a card that
+    // loses its label while there stays in place through redraws such as starring a sound (user's choice, 2026-12-15).
+    let newPage = { view: null, ids: new Set() };
+    const onNewPage = card => {
+        if (newPage.view !== view) newPage = { view, ids: new Set(cards.filter(isNew).map(c => c.dataset.id)) };
+        return newPage.ids.has(card.dataset.id);
+    };
 
     const save = () => { state.savedAt = Date.now(); localStorage.setItem(storageKey, JSON.stringify(state)); render(); };
     const songNamed = name => state.songs.find(s => s.name === name);
@@ -15777,7 +15784,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     function inView(card) {
         if (view.kind === "favourites") return isFavourite(card);
         if (view.kind === "recommended") return card.dataset.recommended === "true";
-        if (view.kind === "new") return isNew(card);
+        if (view.kind === "new") return onNewPage(card);
         if (view.kind === "group") return card.dataset.group === view.name;
         if (view.kind === "role") return card.dataset.role === view.name;
         if (view.kind === "genre") return card.dataset.genres.split("|").includes(view.name);
@@ -15860,7 +15867,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         const newCount = liveCards().filter(isNew).length;
         const newItem = document.querySelector(".menu-item[data-kind=new]");
         newItem.querySelector(".menu-count").textContent = newCount;
-        newItem.hidden = newCount === 0;
+        newItem.hidden = newCount === 0 && view.kind !== "new";
     }
 
     function render() {
@@ -16104,7 +16111,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         button.addEventListener("click", () => playingButton === button ? stopListening() : (({ text, gainDb }) => play(button, text, gainDb))(soundMenu.preview(card)));
         card.addEventListener("click", () => newness.markSeen(card.dataset.id));
     }
-    // A card loses its New label once another card is clicked; it stays where it is until the next redraw.
+    // A card loses its New label once another card is clicked; on the New page it stays until the page is left.
     newness.onSeen(id => {
         const card = cardById(id);
         if (!card) return;
