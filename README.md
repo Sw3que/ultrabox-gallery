@@ -14,7 +14,7 @@ Nothing to download or sign up for. New sounds show up by themselves, marked **N
 
 1. **Open the gallery** with the link above.
 2. **Pick something in the menu** on the left: *All sounds*, *Beats* or *All tracks*. *Categories* and *Genres* narrow the list down, and the search box finds sounds by name.
-3. **Press Listen** on a card to hear it. Press it again to stop.
+3. **Press Listen** on a card to hear it. Press it again to stop. The small slider under the buttons makes that sound louder or softer (the speaker icon mutes it, **↺** resets it).
 4. **Press ☆** on sounds you like. They are collected under *Favourites*.
 5. **Press Open** to start that sound, beat or track as a new song in UltraBox.
 
@@ -53,7 +53,7 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 
 ## Tracks
 
-*All tracks* holds whole songs made from the gallery's sounds.
+*All tracks* holds whole songs made from the gallery's sounds, grouped by genre. Click *All tracks* in the menu to fold its genre list open and pick one genre.
 
 - **Listen** plays the track, with a progress bar.
 - **Edit** lets you switch channels off, swap their sounds and change volumes, without changing the original.
