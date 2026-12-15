@@ -13,17 +13,19 @@ Nothing to download or sign up for. New sounds show up by themselves, marked **N
 ## Getting started
 
 1. **Open the gallery** with the link above.
-2. **Pick something in the menu** on the left: *All sounds*, *Beats* or *All tracks*. *Categories* and *Genres* narrow the list down, and the search box finds sounds by name.
+2. **Pick something** on the *Home* page the gallery opens on, or in the menu on the left: *All sounds*, *Beats* or *All tracks*. *Categories* and *Genres* narrow the list down, and the search box finds sounds by name.
 3. **Press Listen** on a card to hear it. Press it again to stop. The small slider under the buttons makes that sound louder or softer (the speaker icon mutes it, **↺** resets it).
 4. **Press ☆** on sounds you like. They are collected under *Favourites*.
 5. **Press Open** to start that sound, beat or track as a new song in UltraBox.
+
+![The Home page, with tiles for every part of the gallery](docs/home.png)
 
 ## Put sounds into your own song
 
 ### On a PC: the editor beside the gallery
 
 1. Press **Open editor here** (top right). UltraBox opens on the right side of the page.
-2. Press **Add** on any sound. It appears as a new channel in your song, and in the channel list under **Your song**.
+2. Press **Add** on any sound. It appears as a new channel in your song, and in the channel list under **Your song**. The button then turns into **Remove**, which takes the sound out again.
 3. Made a mistake? Press **Ctrl+Z** in the editor, or **✕** next to the channel.
 4. When you are done, save your song in UltraBox with **File**, or press **Copy link** to keep the song's link.
 
@@ -35,7 +37,7 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 
 1. In UltraBox, copy your song's link (**File → Copy Song URL**).
 2. In the gallery, press **Paste** next to **Your song**.
-3. Press **Add** on the sounds you want. A bar at the bottom shows what was added, with **Undo**.
+3. Press **Add** on the sounds you want (**Remove** takes one out again). A bar at the bottom shows what was added, with **Undo**.
 4. Press **Open in UltraBox** to continue with your song there.
 
 <img src="docs/phone-added.png" alt="The gallery on a phone after adding a sound" width="300">
@@ -71,12 +73,14 @@ The app is the same as the website: it is free and updates by itself. It gets it
 - **iPhone (Safari):** tap the **Share** button, then **Add to Home Screen**.
 - **Android (Chrome):** tap the **⋮** menu, then **Add to Home screen** or **Install app**.
 
-<img src="docs/install.png" alt="The Install as app button, with the steps for Firefox" width="220">
+Once the app is installed, press **I've installed it, hide this button** under the steps to take the button away (**⚙ Settings** can bring it back).
+
+<img src="docs/install.png" alt="The Install as app button at the bottom of the menu" width="220">
 
 ## Your favourites are kept in your browser
 
 Favourites, collections, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
-To move them to another device or browser, press **Export** at the bottom of the menu to save a file, then **Import** that file on the other device.
+To move them to another device or browser, open **⚙ Settings** (next to the title), press **Export** to save a file, then **Import** that file on the other device.
 
 **How to use** at the bottom of the menu explains every button step by step, and **Glossary** explains the music words.
 
