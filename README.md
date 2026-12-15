@@ -42,6 +42,22 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 
 <img src="docs/phone-added.png" alt="The gallery on a phone after adding a sound" width="300">
 
+## Finding sounds
+
+- **All sounds** lists every sound, grouped by category.
+- **Categories** in the menu narrow it down by kind of sound: *Kicks*, *Bass*, *Pads*, *Risers* and so on. Click a family such as *Drums* to see all of its categories at once.
+- **Genres** show the sounds that suit a style of music, such as *House* or *Techno*.
+- The **search box** finds sounds by name, by the tracks they are used in, or by their settings (try *echo* or *supersaw*).
+- **New** appears in the menu when sounds were added since your last visit.
+- **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
+- **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
+
+## Favourites and collections
+
+- **☆** on a sound makes it a favourite. *Favourites* in the menu lists them.
+- **⋯ → Add to collection** puts a sound in a collection: a group of sounds you pick, such as one per song you are working on. Your collections are listed in the menu under *Collections*.
+- On a collection's page, **Rename**, **Delete** and **Share** are next to its title. **Share** copies a link that adds the collection to a friend's gallery.
+
 ## Beats
 
 *Beats* in the menu holds ready-made drum and bass patterns.
@@ -63,6 +79,11 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 - **☆** saves a track under *Saved tracks*.
 
 ![The Tracks page](docs/tracks.png)
+
+## Deleting and restoring
+
+**Delete** on a sound, beat or track hides it from the gallery. For a beat or track it asks what to do with its sounds.
+Nothing is lost: *Deleted* in the menu lists everything you deleted, and **Restore** brings it back.
 
 ## Install it as an app
 
