@@ -52,15 +52,27 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
 - **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
 
+## Editing a sound
+
+**✎** on a sound opens its edit window, with simple sliders instead of UltraBox's full set of settings:
+
+- **Tone**: *Brightness* (darker or brighter) and *Bass cut* (take away boom and mud).
+- **Shape**: *Soft start* (how slowly each note fades in) and *Tail* (how long it rings on after the note ends).
+- **Space**: *Room* (reverb), *Echo*, *Echo timing* and *Left / right*.
+- **Character**: *Width* (chorus), *Grit* (distortion), *Pitch* and *Wobble* (vibrato).
+
+Press **▶ Listen** in the window and move a slider: you hear the change while it plays. Hover over a slider to read what it does.
+Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Reset all** brings back the original sound.
+
 ## Favourites and collections
 
-- **☆** on a sound makes it a favourite. *Favourites* in the menu lists them.
+- **☆** on a sound makes it a favourite (beats have a ☆ too). *Favourites* in the menu lists them.
 - **⋯ → Add to collection** puts a sound in a collection: a group of sounds you pick, such as one per song you are working on. Your collections are listed in the menu under *Collections*.
 - On a collection's page, **Rename**, **Delete** and **Share** are next to its title. **Share** copies a link that adds the collection to a friend's gallery.
 
 ## Beats
 
-*Beats* in the menu holds ready-made drum and bass patterns.
+*Beats* in the menu holds ready-made drum and bass patterns. **☆** stars a beat, and **Sort** shows the newest beats first, your starred ones first, or A to Z.
 
 - Tick a part on or off, pick another sound for it, or change its volume.
 - **▶** plays one part alone. **⧉** copies a part so you can paste it into another beat.
@@ -100,7 +112,7 @@ Once the app is installed, press **I've installed it, hide this button** under t
 
 ## Your favourites are kept in your browser
 
-Favourites, collections, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
+Favourites, collections, starred beats, sound edits, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
 To move them to another device or browser, open **⚙ Settings** (next to the title), press **Export** to save a file, then **Import** that file on the other device.
 
 **How to use** at the bottom of the menu explains every button step by step, and **Glossary** explains the music words.
