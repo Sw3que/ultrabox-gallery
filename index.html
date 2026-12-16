@@ -16093,7 +16093,11 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     // gainDb lifts or lowers the whole song before UltraBox's limiter, so a lifted sound cannot clip.
     function play(button, songText, gainDb = 0) {
         if (playingButton) stopListening();
-        synth ??= new beepbox.Synth();
+        if (!synth) {
+            synth = new beepbox.Synth();
+            // The synth runs on the page's thread; 4096-sample chunks (about 85 ms) ride out a busy browser without dropouts.
+            synth.anticipatePoorPerformance = true;
+        }
         synth.setSong(songText);
         // UltraBox multiplies by the master gain twice.
         if (gainDb !== 0) synth.song.masterGain *= Math.sqrt(10 ** (gainDb / 20));
