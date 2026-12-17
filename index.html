@@ -15867,8 +15867,9 @@ const editorPanelClient = function editorPanelClient({ songBox }) {
     const frame = document.getElementById("editor-frame");
     const send = (text, newSong) => frame.contentWindow.postMessage({ type: "gallery-set-song", text, newSong }, "*");
 
+    // UltraBox stacks its settings under the notes below 711 px, so the panel never goes narrower than 720.
     const setWidth = width => {
-        const clamped = Math.round(Math.max(600, Math.min(window.innerWidth * 0.7, width)));
+        const clamped = Math.round(Math.max(720, Math.min(window.innerWidth * 0.7, width)));
         document.body.style.setProperty("--editor-width", `${clamped}px`);
         return clamped;
     };
