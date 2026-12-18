@@ -256,6 +256,28 @@
   .edit-track.edited { border-color: var(--gold); color: var(--gold); }
 
 
+  .sound-picker { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--accent);
+    border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); overflow: hidden; }
+  .sound-picker-search { margin: 6px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
+  .sound-picker-list { overflow-y: auto; padding: 0 6px 6px; display: flex; flex-direction: column; }
+  .sound-picker button { border: none; background: none; color: var(--text); font: inherit; font-size: calc(13px * var(--text-scale, 1)); text-align: left; border-radius: 6px; cursor: pointer; }
+  .sound-picker button:hover, .sound-picker button:focus-visible { background: var(--bg); outline: none; }
+  .sound-picker-head { display: flex; gap: 6px; align-items: center; padding: 6px 8px; font-weight: 700; position: sticky; top: 0; background: var(--card) !important; }
+  .sound-picker-head:hover, .sound-picker-head:focus-visible { color: var(--accent); }
+  .sound-picker-head::before { content: "▸"; width: 10px; color: var(--muted); }
+  .sound-picker-section.open > .sound-picker-head::before { content: "▾"; }
+  .sound-picker-head .count { font-weight: 400; color: var(--muted); }
+  .sound-picker-section.favourites > .sound-picker-head { color: var(--gold); }
+  .sound-picker-rows { display: none; flex-direction: column; }
+  .sound-picker-section.open > .sound-picker-rows { display: flex; }
+  .sound-picker-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 8px 5px 24px; }
+  .sound-picker-row .name { flex: 1; }
+  .sound-picker-row .tag { font-size: calc(11px * var(--text-scale, 1)); color: var(--muted); white-space: nowrap; }
+  .sound-picker-row.chosen { color: var(--accent); font-weight: 600; }
+  .sound-picker-row.chosen::before { content: "✓"; margin-left: -16px; width: 8px; }
+  .sound-picker-empty { padding: 8px; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+
+
   #delete-dialog { width: min(560px, 94vw); max-height: 86vh; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
   #delete-dialog::backdrop { background: #000a; }
   #delete-dialog h3 { margin: 0 0 6px; font-size: calc(18px * var(--text-scale, 1)); }
@@ -495,14 +517,6 @@
       <button type="button" class="menu-item" data-kind="deleted" data-name=""><span>Deleted</span><span class="menu-count"></span></button>
     </div>
   </details>
-  <details class="fold" data-section="tracks" open>
-    <summary>Tracks</summary>
-    <div class="fold-items">
-      <button type="button" class="menu-item" data-kind="saved-tracks" data-name=""><span>Saved tracks</span><span class="menu-count"></span></button>
-      <div class="family-block tracks-block"><button type="button" class="menu-item family has-submenu tracks-family" data-kind="tracks" data-name=""><span>All tracks</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="track-genre" data-name="House"><span>House</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Progressive house"><span>Progressive house</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Electro"><span>Electro</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Techno"><span>Techno</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Hardcore"><span>Hardcore</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Dubstep &amp; bass music"><span>Dubstep &amp; bass music</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Synthwave &amp; retro"><span>Synthwave &amp; retro</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Chill &amp; ambient"><span>Chill &amp; ambient</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Funk &amp; disco"><span>Funk &amp; disco</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Cinematic"><span>Cinematic</span><span class="menu-count"></span></button></div></div>
-      <button type="button" class="menu-item" data-kind="beats" data-name=""><span>Beats</span><span class="menu-count">22</span></button>
-    </div>
-  </details>
   <details class="fold" data-section="categories">
     <summary>Categories</summary>
     <div class="fold-items"><div class="family-block"><button type="button" class="menu-item family has-submenu" data-kind="group" data-name="Drums"><span>Drums</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="role" data-name="Kicks"><span>Kicks</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Claps"><span>Claps</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Snares"><span>Snares</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Hats"><span>Hats</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Cymbals"><span>Cymbals</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Percussion"><span>Percussion</span><span class="menu-count"></span></button></div></div><button type="button" class="menu-item family" data-kind="role" data-name="Bass"><span>Bass</span><span class="menu-count"></span></button><div class="family-block"><button type="button" class="menu-item family has-submenu" data-kind="group" data-name="Chords and melody"><span>Chords and melody</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="role" data-name="Pads"><span>Pads</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Chords and stabs"><span>Chords and stabs</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Keys"><span>Keys</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Leads"><span>Leads</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Plucks and bells"><span>Plucks and bells</span><span class="menu-count"></span></button></div></div><div class="family-block"><button type="button" class="menu-item family has-submenu" data-kind="group" data-name="Voices"><span>Voices</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="role" data-name="Vocals"><span>Vocals</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Robots"><span>Robots</span><span class="menu-count"></span></button></div></div><div class="family-block"><button type="button" class="menu-item family has-submenu" data-kind="group" data-name="Effects"><span>Effects</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="role" data-name="Risers"><span>Risers</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Drops and impacts"><span>Drops and impacts</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="role" data-name="Other effects"><span>Other effects</span><span class="menu-count"></span></button></div></div></div>
@@ -510,6 +524,14 @@
   <details class="fold" data-section="genres">
     <summary>Genres</summary>
     <div class="fold-items"><button type="button" class="menu-item" data-kind="genre" data-name="House"><span>House</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Progressive house"><span>Progressive house</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Electro"><span>Electro</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Techno"><span>Techno</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Hardcore"><span>Hardcore</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Dubstep &amp; bass music"><span>Dubstep &amp; bass music</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Synthwave &amp; retro"><span>Synthwave &amp; retro</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Chill &amp; ambient"><span>Chill &amp; ambient</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Funk &amp; disco"><span>Funk &amp; disco</span><span class="menu-count"></span></button><button type="button" class="menu-item" data-kind="genre" data-name="Cinematic"><span>Cinematic</span><span class="menu-count"></span></button></div>
+  </details>
+  <details class="fold" data-section="tracks" open>
+    <summary>Tracks</summary>
+    <div class="fold-items">
+      <button type="button" class="menu-item" data-kind="saved-tracks" data-name=""><span>Saved tracks</span><span class="menu-count"></span></button>
+      <div class="family-block tracks-block"><button type="button" class="menu-item family has-submenu tracks-family" data-kind="tracks" data-name=""><span>All tracks</span><span class="menu-count"></span></button><div class="submenu" hidden><button type="button" class="menu-item sub" data-kind="track-genre" data-name="House"><span>House</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Progressive house"><span>Progressive house</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Electro"><span>Electro</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Techno"><span>Techno</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Hardcore"><span>Hardcore</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Dubstep &amp; bass music"><span>Dubstep &amp; bass music</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Synthwave &amp; retro"><span>Synthwave &amp; retro</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Chill &amp; ambient"><span>Chill &amp; ambient</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Funk &amp; disco"><span>Funk &amp; disco</span><span class="menu-count"></span></button><button type="button" class="menu-item sub" data-kind="track-genre" data-name="Cinematic"><span>Cinematic</span><span class="menu-count"></span></button></div></div>
+      <button type="button" class="menu-item" data-kind="beats" data-name=""><span>Beats</span><span class="menu-count">22</span></button>
+    </div>
   </details>
   <details class="fold" data-section="songs" open>
     <summary>Collections</summary>
@@ -15061,7 +15083,7 @@
     <li><b>Share</b> on a beat, or on a collection (open it from the menu), copies a link. A friend who opens it gets the beat set up the same way, or can add the collection to theirs.</li>
     <li><b>Tracks</b>: whole songs to listen to here, grouped by genre in All tracks; the genres under All tracks in the menu show only that genre. <b>☆</b> saves a track to Saved tracks; click the bar under it to jump to that point.
       To keep a song of your own, paste its UltraBox link at the top of Saved tracks.</li>
-    <li><b>Edit</b> on a track switches its sounds off, swaps them for other gallery sounds, or changes their volume; <b>⊕</b> on a row adds that sound to your Favourites, a collection or a new collection; <b>▶</b> plays one sound alone (where it plays in the track, even when switched off), and while anything plays you hear each change straight away.
+    <li><b>Edit</b> on a track switches its sounds off, swaps them for other gallery sounds, or changes their volume. In a sound list (also on Beats) your ★ Favourites are at the top, and each category (Kicks, Claps...) folds open when you click it; type to search. <b>⊕</b> on a row adds that sound to your Favourites, a collection or a new collection; <b>▶</b> plays one sound alone (where it plays in the track, even when switched off), and while anything plays you hear each change straight away.
       <b>Save</b> keeps the changes, so Listen and Open play your version (the button then says Edited). <b>Back to original</b> then Save undoes them.</li>
     <li><b>Delete</b> on a sound, beat or track asks first. For a beat or track you can keep or delete its sounds too (all of them, or one by one after listening).
       <b>Deleted</b> in the menu, under Sounds, lists everything deleted (sounds, beats, tracks and collections) and brings it back.</li>
@@ -15996,7 +16018,12 @@ const soundOptionsClient = function soundOptionsClient({ cards, favourites, isDe
         const words = part.name.toLowerCase().split(/\s+/).map(w => w.replace(/s$/, "")).filter(w => w && !/^\d/.test(w));
         const isNamedLike = c => words.some(w => c.dataset.name.toLowerCase().includes(w));
         fits.sort((a, b) => Number(isNamedLike(b)) - Number(isNamedLike(a)) || Number(isFavourite(b)) - Number(isFavourite(a)) || a.dataset.name.localeCompare(b.dataset.name));
-        const option = c => new Option((isFavourite(c) ? "★ " : "") + c.dataset.name, c.dataset.id);
+        const option = c => {
+            const o = new Option((isFavourite(c) ? "★ " : "") + c.dataset.name, c.dataset.id);
+            // The picker (sound-picker.mjs) lists these again in its Favourites section.
+            if (isFavourite(c)) o.dataset.favourite = "true";
+            return o;
+        };
         const categories = [...new Set([part.role, ...fits.map(c => c.dataset.role)])].filter(Boolean);
         const optionGroups = categories.map(role => {
             const element = document.createElement("optgroup");
@@ -17288,6 +17315,182 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     // Stops the browser's own drag of images or selected text from taking over.
     document.addEventListener("dragstart", event => { if (drag) event.preventDefault(); });
 })();
+(function soundPickerClient(selector) {
+    const foldsKey = "ultrabox-gallery-picker-folds";
+    const readFolds = () => { try { return JSON.parse(localStorage.getItem(foldsKey)) ?? {}; } catch { return {}; } };
+    let open = null;
+
+    const element = (tag, className, text) => {
+        const e = document.createElement(tag);
+        if (className) e.className = className;
+        if (text !== undefined) e.textContent = text;
+        return e;
+    };
+    // An option's name without the "★ " sound-options.mjs puts before a favourite.
+    const nameOf = option => option.textContent.replace(/^★\s*/, "");
+
+    function close(refocus) {
+        if (!open) return;
+        const { select, popup } = open;
+        popup.remove();
+        open = null;
+        if (refocus) select.focus();
+    }
+
+    function choose(select, value) {
+        close(true);
+        if (select.value === value) return;
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function show(select, withKeyboard) {
+        close(false);
+        const popup = element("div", "sound-picker");
+        popup.setAttribute("role", "listbox");
+        const search = element("input", "sound-picker-search");
+        search.type = "search";
+        search.placeholder = "Search";
+        const list = element("div", "sound-picker-list");
+        popup.append(search, list);
+
+        const row = (option, tag) => {
+            const b = element("button", "sound-picker-row");
+            b.type = "button";
+            b.setAttribute("role", "option");
+            b.dataset.value = option.value;
+            b.dataset.search = nameOf(option).toLowerCase();
+            b.append(element("span", "name", (option.dataset.favourite === "true" ? "★ " : "") + nameOf(option)));
+            if (tag) b.append(element("span", "tag", tag));
+            b.classList.toggle("chosen", option.value === select.value);
+            b.addEventListener("click", () => choose(select, option.value));
+            return b;
+        };
+
+        const folds = readFolds();
+        const groups = [...select.children].filter(c => c.tagName === "OPTGROUP" && c.children.length > 0);
+        const loose = [...select.children].filter(c => c.tagName === "OPTION");
+        const favourites = groups.flatMap(g => [...g.children].filter(o => o.dataset.favourite === "true").map(o => [o, g.label]));
+        const sections = [];
+        const section = (name, title, rows, extraClass, openByDefault) => {
+            const s = element("div", "sound-picker-section" + (extraClass ? " " + extraClass : ""));
+            const head = element("button", "sound-picker-head");
+            head.type = "button";
+            head.append(element("span", "", title), element("span", "count", String(rows.length)));
+            const body = element("div", "sound-picker-rows");
+            body.append(...rows);
+            s.append(head, body);
+            const isOpen = folds[name] ?? openByDefault;
+            s.classList.toggle("open", isOpen);
+            head.addEventListener("click", () => {
+                const now = !s.classList.contains("open");
+                s.classList.toggle("open", now);
+                localStorage.setItem(foldsKey, JSON.stringify({ ...readFolds(), [name]: now }));
+            });
+            sections.push({ element: s, rows, name, openByDefault });
+            return s;
+        };
+
+        list.append(...loose.map(o => row(o, o === select.options[0] ? "original" : "")));
+        if (favourites.length > 0) list.append(section("★ Favourites", "★ Favourites", favourites.map(([o, category]) => row(o, category)), "favourites", true));
+        // A single category is opened, so its sounds are one click away.
+        for (const g of groups) list.append(section(g.label, g.label, [...g.children].map(o => row(o)), "", groups.length === 1));
+        const empty = element("div", "sound-picker-empty", "No sounds found");
+        empty.hidden = true;
+        list.append(empty);
+
+        // While searching every section with a match is shown open, and folding is left as it was for later.
+        search.addEventListener("input", () => {
+            const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+            let any = false;
+            for (const r of list.querySelectorAll(".sound-picker-row")) {
+                r.hidden = !words.every(w => r.dataset.search.includes(w));
+                any ||= !r.hidden;
+            }
+            for (const s of sections) {
+                const matches = s.rows.some(r => !r.hidden);
+                s.element.hidden = !matches;
+                s.element.classList.toggle("open", words.length > 0 ? matches : (readFolds()[s.name] ?? s.openByDefault));
+            }
+            empty.hidden = any;
+        });
+
+        document.body.append(popup);
+        const box = select.getBoundingClientRect();
+        const width = Math.max(box.width, 280);
+        const below = innerHeight - box.bottom - 12;
+        const above = box.top - 12;
+        const placeBelow = below >= 260 || below >= above;
+        const height = Math.min(placeBelow ? below : above, 520);
+        popup.style.width = `${width}px`;
+        popup.style.maxHeight = `${height}px`;
+        popup.style.left = `${Math.max(6, Math.min(box.left, innerWidth - width - 6))}px`;
+        if (placeBelow) popup.style.top = `${box.bottom + 4}px`;
+        else popup.style.bottom = `${innerHeight - box.top + 4}px`;
+        open = { select, popup };
+
+        const chosen = list.querySelector(".sound-picker-row.chosen");
+        if (chosen && chosen.offsetParent) chosen.scrollIntoView({ block: "nearest" });
+        if (withKeyboard) (chosen?.offsetParent ? chosen : search).focus();
+        else if (matchMedia("(pointer: fine)").matches) search.focus({ preventScroll: true });
+
+        // Up and down move through the visible rows and section headings; typing a letter goes to the search box.
+        popup.addEventListener("keydown", event => {
+            if (event.key === "Escape") { event.preventDefault(); close(true); return; }
+            if (event.key === "Tab") { close(false); return; }
+            if (event.key === "Enter" && event.target === search) {
+                event.preventDefault();
+                list.querySelector(".sound-picker-row:not([hidden])")?.click();
+                return;
+            }
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+                if (event.key.length === 1 && event.target !== search && !event.ctrlKey && !event.altKey) search.focus();
+                return;
+            }
+            event.preventDefault();
+            const stops = [search, ...[...list.querySelectorAll("button")].filter(b => b.offsetParent)];
+            const at = stops.indexOf(document.activeElement);
+            stops[Math.max(0, Math.min(stops.length - 1, at + (event.key === "ArrowDown" ? 1 : -1)))].focus();
+        });
+    }
+
+    const pickerOf = target => target instanceof Element ? target.closest(selector) : null;
+
+    // The browser's own dropdown is stopped before it opens: on mouse press, and on a tap's release (a tap that moved was a scroll).
+    document.addEventListener("mousedown", event => {
+        if (open && !open.popup.contains(event.target) && pickerOf(event.target) !== open.select) close(false);
+        const select = pickerOf(event.target);
+        if (!select || select.disabled || event.button !== 0) return;
+        event.preventDefault();
+        select.focus();
+        if (open?.select === select) close(false);
+        else show(select, false);
+    }, true);
+    let touch = null;
+    document.addEventListener("touchstart", event => {
+        if (open && !open.popup.contains(event.target)) close(false);
+        touch = pickerOf(event.target) ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+    }, { capture: true, passive: true });
+    document.addEventListener("touchend", event => {
+        const select = pickerOf(event.target);
+        if (!select || select.disabled || !touch) return;
+        const t = event.changedTouches[0];
+        if (Math.hypot(t.clientX - touch.x, t.clientY - touch.y) > 10) return;
+        event.preventDefault();
+        show(select, false);
+    }, true);
+    document.addEventListener("keydown", event => {
+        const select = pickerOf(event.target);
+        if (!select || select.disabled) return;
+        const opens = event.key === "Enter" || event.key === " " || event.key === "F4" || (event.altKey && (event.key === "ArrowDown" || event.key === "ArrowUp"));
+        if (!opens) return;
+        event.preventDefault();
+        show(select, true);
+    }, true);
+    // The list is placed against the box, so it closes when the page or a panel under it scrolls, or the window changes size.
+    document.addEventListener("scroll", event => { if (open && !open.popup.contains(event.target)) close(false); }, true);
+    addEventListener("resize", () => close(false));
+})("select.part-sound, select.channel-sound");
 (function galleryClient(beats, siteUrl, tracks, galleryUrl) {
     const storageKey = "ultrabox-gallery-song-picks";
     const state = JSON.parse(localStorage.getItem(storageKey) ?? "null") ?? { savedAt: 0, songs: [], favourites: [] };
