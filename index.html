@@ -37,6 +37,7 @@
             root.style.setProperty("--on-accent", textOn(settings.accent));
         }
         const card = config.cardSizes[settings.cardSize] ?? config.cardSizes.normal;
+        root.dataset.cardSize = config.cardSizes[settings.cardSize] ? settings.cardSize : config.defaults.cardSize;
         root.style.setProperty("--card-min", `${card.min}px`);
         root.style.setProperty("--card-pad", card.pad);
         root.style.setProperty("--text-scale", (config.textSizes[settings.textSize] ?? config.textSizes.normal).scale);
@@ -69,7 +70,7 @@
   aside .footer a { color: var(--accent); text-decoration: none; }
   .credits { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: calc(12px * var(--text-scale, 1)); }
   .credits .author { color: var(--text); font-size: calc(13px * var(--text-scale, 1)); }
-  #sections.flat { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: 12px; margin-top: 16px; }
+  #sections.flat { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr)); gap: 12px; margin-top: 16px; }
   #sections.flat section.role, #sections.flat .grid { display: contents; }
   #sections.flat h2 { display: none; }
   .sort select { margin-left: 6px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
@@ -93,7 +94,7 @@
   input[type=search] { flex: 1; min-width: 220px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
   label { color: var(--muted); cursor: pointer; }
   h2 { margin: 28px 0 12px; font-size: calc(19px * var(--text-scale, 1)); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr)); gap: 12px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: var(--card-pad); display: flow-root; }
   .card.liked { border-color: var(--gold-soft); }
   /* The buttons wrap under the name when both do not fit, so the name keeps its own line instead of being squeezed. */
@@ -127,6 +128,15 @@
   .listen.playing { background: var(--accent); color: var(--on-accent); }
   .add-sound { padding: 4px 12px; border-radius: 999px; font-weight: 600; }
   .add-sound.in-song { color: var(--danger); border-color: var(--danger); }
+  /* Compact cards: Add and Open become icons (their words stay as tooltips) so the whole row, ⋯ included, fits the card. */
+  .card-controls { max-width: 100%; }
+  :root[data-card-size=compact] .card .actions { gap: 5px; }
+  :root[data-card-size=compact] .card .listen { min-width: 62px; padding: 3px 10px; }
+  :root[data-card-size=compact] .card .add-sound, :root[data-card-size=compact] .card .play { font-size: 0; padding: 3px 9px; line-height: 1; display: inline-flex; align-items: center; min-height: 28px; box-sizing: border-box; }
+  :root[data-card-size=compact] .card .add-sound::before { content: "+"; font-size: calc(18px * var(--text-scale, 1)); }
+  :root[data-card-size=compact] .card .add-sound.in-song::before { content: "−"; }
+  :root[data-card-size=compact] .card .play::before { content: "↗"; font-size: calc(15px * var(--text-scale, 1)); }
+  :root[data-card-size=compact] .card .edit-sound, :root[data-card-size=compact] .card .sound-menu-toggle { padding: 2px 7px; }
   .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
   .picks:empty { display: none; }
   .genre-link, .collection-link { cursor: pointer; }
@@ -179,7 +189,7 @@
   .backup button { flex: 1; }
 
   [hidden] { display: none !important; }
-  .beat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) + 20px), 1fr)); gap: 12px; }
+  .beat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-min) + 20px), 100%), 1fr)); gap: 12px; }
   .beat-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: var(--card-pad); display: flex; flex-direction: column; gap: 10px; }
   .beat-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .beat-card h3 { margin: 0; font-size: calc(16px * var(--text-scale, 1)); }
@@ -219,7 +229,7 @@
   .own-track .own-name { width: 180px; }
   .own-track .own-link { flex: 1; min-width: 240px; }
   .own-error { color: var(--danger); font-size: calc(13px * var(--text-scale, 1)); margin: -4px 0 12px; }
-  .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) + 20px), 1fr)); gap: 12px; }
+  .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-min) + 20px), 100%), 1fr)); gap: 12px; }
   .track-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: var(--card-pad); display: flex; flex-direction: column; gap: 8px; }
   .track-card.liked { border-color: var(--gold-soft); }
   /* The buttons move under the title as one row when both do not fit side by side. */
@@ -241,7 +251,7 @@
 
 
   .track-edit { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
-  .track-edit .channels { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) 64px max-content; gap: 6px 10px; align-items: center; }
+  .track-edit .channels { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(70px, 1fr) 56px max-content; gap: 6px 10px; align-items: center; }
   .preview { padding: 2px 9px; border-radius: 999px; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.6; }
   .preview.playing { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .preview:disabled { opacity: 0.35; cursor: default; }
@@ -250,12 +260,19 @@
   .channel-keep:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
   .channel-keep.on { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
   .channel-keep:disabled { opacity: 0.3; cursor: default; }
-  .channel-name { color: var(--text); white-space: nowrap; }
+  /* A long channel name is cut short with … so the row, ▶ included, stays inside a narrow card. */
+  .channel-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .channel-sound { width: 100%; }
   .channel-sound, .channel-volume { min-width: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
   .edit-actions { display: flex; gap: 8px; }
   .edit-actions .edit-save { background: var(--accent); color: var(--on-accent); font-weight: 600; border: none; }
   .edit-track { padding: 4px 12px; border-radius: 999px; }
   .edit-track.edited { border-color: var(--gold); color: var(--gold); }
+  .edit-track { transition: transform 0.08s, background-color 0.15s; }
+  .edit-track:active { transform: scale(0.92); background: var(--accent-soft); }
+  /* While its panel is open. */
+  .edit-track.open { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .edit-track.edited.open { background: var(--gold); border-color: var(--gold); color: var(--bg); }
 
 
   .sound-picker { position: fixed; z-index: 50; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--accent);
@@ -388,6 +405,10 @@
 
   .actions .edit-sound { padding: 2px 9px; }
   .actions .edit-sound.edited { border-color: var(--accent); color: var(--accent); }
+  .actions .edit-sound { transition: transform 0.08s, background-color 0.15s; }
+  .actions .edit-sound:active { transform: scale(0.88); background: var(--accent-soft); }
+  /* The card whose Edit window is open. */
+  .actions .edit-sound.open { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   #sound-edit { width: min(560px, 94vw); max-height: 88vh; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
   #sound-edit::backdrop { background: #000a; }
   .sound-edit-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
@@ -18147,7 +18168,10 @@ const tracksClient = function tracksClient({ tracks, state, save, play, stop, is
         };
         showEdits();
         card.append(edit.element);
-        editButton.addEventListener("click", () => edit.open(edit.element.hidden));
+        editButton.addEventListener("click", () => {
+            edit.open(edit.element.hidden);
+            editButton.classList.toggle("open", !edit.element.hidden);
+        });
 
         const showPosition = playhead => {
             fill.style.width = `${Math.min(100, 100 * playhead / bars)}%`;
@@ -19108,6 +19132,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
             return { control, row, input, output: row.querySelector("output"), reset };
         });
         showState();
+        card.querySelector(".edit-sound").classList.add("open");
         dialog.showModal();
     }
 
@@ -19123,7 +19148,10 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         keep();
     });
     dialog.querySelector(".sound-edit-done").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => { if (isPlaying(listen)) stop(); });
+    dialog.addEventListener("close", () => {
+        card.querySelector(".edit-sound").classList.remove("open");
+        if (isPlaying(listen)) stop();
+    });
     for (const target of cards) {
         const button = target.querySelector(".edit-sound");
         button.classList.toggle("edited", isEdited(target.dataset.id));
