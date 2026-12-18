@@ -75,6 +75,7 @@ Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Re
 *Beats* in the menu holds ready-made drum and bass patterns. **☆** stars a beat, and **Sort** shows the newest beats first, your starred ones first, or A to Z.
 
 - Tick a part on or off, pick another sound for it, or change its volume.
+- **☆** beside a part's sound makes that sound a favourite.
 - **▶** plays one part alone. **⧉** copies a part so you can paste it into another beat.
 - Change **Tempo** (speed) and **Key** (the musical note the beat is built on).
 - **Add to song** puts the beat into the song under **Your song**. **In editor** opens it in the editor beside the gallery. **Share** copies a link to the beat as you set it up.
