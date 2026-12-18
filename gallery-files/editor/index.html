@@ -152,6 +152,33 @@
         }
     </style>
 <script>for (const key of ["showLetters", "showFifth", "showChannels"]) if (localStorage.getItem(key) === null) localStorage.setItem(key, "true");</script>
+<script>if (window.parent !== window) (() => {
+    let muted = false;
+    const gains = new Map();
+    const { connect, disconnect } = AudioNode.prototype;
+    const gainFor = output => {
+        if (!gains.has(output)) {
+            const gain = output.context.createGain();
+            gain.gain.value = muted ? 0 : 1;
+            connect.call(gain, output);
+            gains.set(output, gain);
+        }
+        return gains.get(output);
+    };
+    AudioNode.prototype.connect = function (target, ...rest) { return connect.call(this, target instanceof AudioDestinationNode ? gainFor(target) : target, ...rest); };
+    AudioNode.prototype.disconnect = function (target, ...rest) { return disconnect.call(this, target instanceof AudioDestinationNode ? gainFor(target) : target, ...rest); };
+    // UltraBox resumes its audio each time it starts playing: the gallery then tells the user the page is muted.
+    const { resume } = AudioContext.prototype;
+    AudioContext.prototype.resume = function () {
+        if (muted) window.parent.postMessage({ type: "ultrabox-muted-play" }, "*");
+        return resume.call(this);
+    };
+    window.addEventListener("message", event => {
+        if (event.source !== window.parent || event.data?.type !== "gallery-mute") return;
+        muted = event.data.muted === true;
+        for (const gain of gains.values()) gain.gain.value = muted ? 0 : 1;
+    });
+})();</script>
 </head>
 <body id="secondImage">
     <script>
