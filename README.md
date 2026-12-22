@@ -25,7 +25,7 @@ Nothing to download or sign up for. New sounds show up by themselves, marked **N
 ### On a PC: the editor beside the gallery
 
 1. Press **Open editor here** (top right). UltraBox opens on the right side of the page.
-2. Press **Add** on any sound. It appears as a new channel in your song, and in the channel list under **Your song**. The button then turns into **Remove**, which takes the sound out again.
+2. Press **Add** on any sound and choose **With its melody** (the notes you hear with Listen; **With its rhythm** on a drum) or **Sound only**. It appears as a new channel in your song, and in the channel list under **Your song**. The button then turns into **Remove**, which takes the sound out again.
 3. Made a mistake? Press **Ctrl+Z** in the editor, or **✕** next to the channel.
 4. When you are done, save your song in UltraBox with **File**, or press **Copy link** to keep the song's link.
 
@@ -37,7 +37,7 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 
 1. In UltraBox, copy your song's link (**File → Copy Song URL**).
 2. In the gallery, press **Paste** next to **Your song**.
-3. Press **Add** on the sounds you want (**Remove** takes one out again). A bar at the bottom shows what was added, with **Undo**.
+3. Press **Add** on the sounds you want, with their melody or the sound only (**Remove** takes one out again). A bar at the bottom shows what was added, with **Undo**.
 4. Press **Open in UltraBox** to continue with your song there.
 
 <img src="docs/phone-added.png" alt="The gallery on a phone after adding a sound" width="300">
@@ -47,7 +47,7 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 - **All sounds** lists every sound, grouped by category.
 - **Categories** in the menu narrow it down by kind of sound: *Kicks*, *Bass*, *Pads*, *Risers* and so on. Click a family such as *Drums* to see all of its categories at once.
 - **Genres** show the sounds that suit a style of music, such as *House* or *Techno*.
-- The **search box** finds sounds by name, by the tracks they are used in, or by their settings (try *echo* or *supersaw*).
+- The **search box** finds sounds by name, by the tracks they are used in, or by their settings (try *echo* or *supersaw*). The label in it says where it searches: the page you are on. Press **✕** on the label to search all sounds, beats and tracks, or click the label to pick another category.
 - **New** appears in the menu when sounds were added since your last visit.
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
 - **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.

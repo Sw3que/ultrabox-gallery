@@ -332,6 +332,8 @@
   .deleted-collection .collection-name { font-weight: 600; flex: 1; }
   .deleted-collection .collection-size { color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
   .deleted-collection .restore { padding: 3px 12px; border-radius: 999px; font-weight: 600; border-color: var(--accent); color: var(--accent); }
+  /* Clears the sticky search bar when jumped to. */
+  .kind-heading { scroll-margin-top: 110px; }
   #deleted-empty { color: var(--muted); }
 
 
@@ -388,6 +390,9 @@
   .sound-menu-heading { font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 4px 10px 2px; }
   .sound-menu-note { font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); padding: 2px 10px 4px; }
   .sound-menu-list hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+
+
+  #add-menu { right: auto; min-width: 0; }
 
 
   /* The slider sits under the card's buttons, exactly as wide as they are. */
@@ -528,6 +533,22 @@
   #view-about-more { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
   #view-about-more:hover { text-decoration: underline; }
 
+
+  .search-box { flex: 1; min-width: 260px; display: flex; align-items: center; padding-left: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box input[type=search] { min-width: 0; width: 100%; border: none; background: none; outline: none; }
+  .search-scope { position: relative; display: flex; align-items: center; gap: 4px; flex: none; max-width: 45%; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+  .search-scope-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search-scope-arrow { font-size: calc(10px * var(--text-scale, 1)); }
+  .search-scope select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .search-scope:hover, .search-scope:focus-within { border-color: var(--accent); color: var(--text); }
+  .search-box.in-page .search-scope { border-color: var(--accent-soft); border-right: none; border-radius: 999px 0 0 999px; padding-right: 4px; color: var(--accent); }
+  #search-everywhere { flex: none; align-self: center; padding: 2px 9px 2px 5px; border: 1px solid var(--accent-soft); border-left: none; border-radius: 0 999px 999px 0; background: none; color: var(--accent); font-size: calc(13px * var(--text-scale, 1)); line-height: inherit; }
+  #search-everywhere:hover { color: var(--text); }
+  #search-everywhere[hidden] { display: none; }
+  #view-count .count-link { border: none; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+  #view-count .count-link:hover { text-decoration: underline; }
+
   .menu-item[data-kind=home] span:first-child::before { content: "⌂ "; color: var(--muted); }
   aside .home-item { margin-bottom: 6px; }
   .aside-head { display: flex; justify-content: space-between; align-items: center; }
@@ -598,7 +619,11 @@
     <span id="view-count"></span>
     <span id="song-buttons" hidden><button id="rename-song" type="button">Rename</button> <button id="delete-song" type="button">Delete</button> <button id="share-song" class="share-link" type="button" title="Copy a link to this collection">Share</button></span>
     <label class="sort">Sort <select id="sort"><option value="normal">Normal</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="favourites">Favourites first</option><option value="name">A–Z</option></select></label>
-    <input type="search" id="search" placeholder="Search: kick, echo, supersaw, Night Drive">
+    <div class="search-box">
+      <span class="search-scope"><span class="search-scope-name"></span><span class="search-scope-arrow">▾</span><select id="search-scope" aria-label="Where to search" title="Choose where to search"></select></span>
+      <button type="button" id="search-everywhere" title="Search everywhere" aria-label="Search everywhere">✕</button>
+      <input type="search" id="search">
+    </div>
     <button type="button" id="dock-editor">Open editor here</button>
   </div>
   <p id="view-about"><span id="view-about-text"></span> <a id="view-about-more" target="_blank" rel="noopener">Show more</a></p>
@@ -17973,6 +17998,10 @@
     <button type="button" class="sound-edit-done">Done</button>
   </footer>
 </dialog>
+  <div id="add-menu" class="sound-menu-list" role="menu" aria-label="Add to your song" hidden>
+    <button type="button" role="menuitem" data-notes="true"><span class="icon">♪</span><span class="add-menu-notes"></span></button>
+    <button type="button" role="menuitem" data-notes="false"><span class="icon">+</span>Sound only (no notes)</button>
+  </div>
   <section id="how-to"><h2>How to use</h2>
   <ol class="how-to">
     <li><b>←</b> next to the page title (or your browser's or mouse's Back button) goes back to the page you were on, at the same spot.</li>
@@ -17987,14 +18016,16 @@
     <li><b>⋯</b> on a sound card opens its menu. <b>Listen plays</b> picks what Listen plays: the sound's <b>Original</b> tune, <b>One note</b>, a <b>Melody</b> or a <b>Chord</b>
       (drums: <b>One hit</b>, <b>Every beat</b> or a <b>Groove</b>). The choice holds for every sound of that kind, so you can compare sounds playing the same notes; ⋯ turns purple while it is not Original.
       <b>Add to collection</b> puts the sound in one of your collections, groups of sounds you pick, listed in the menu under Collections. <b>Show similar</b> lists sounds that are like it.</li>
+    <li>The label in the search box says where it searches: the page you are on, such as Voices or House. <b>✕</b> on it searches everywhere (sounds, beats and tracks);
+      click the label itself to pick another place to search.</li>
     <li>No mouse wheel? Hold the left mouse button on an empty spot (a card’s background, the space between cards, the side menu) and drag up or down to scroll.</li>
     <li>Click a heading in the side menu (Sounds, Tracks, Categories, Genres, Collections) to fold it open or shut; this browser remembers which are open.</li>
     <li>On a PC, the easiest way to make a song: press <b>Open editor here</b>, right of the search bar at the top. UltraBox opens on the right, with the song from <b>Your song</b> in it (or a new one). The ⇄ button in the editor's top bar moves it to the left side and the gallery to the right; press it again to swap back.
-      <b>Add</b> on a sound and <b>Add to song</b> on a beat now put it straight into that song; <b>Ctrl+Z</b> in the editor takes it back. A sound already in your song shows <b>Remove</b> instead of Add, which takes it out again. Drag the editor's left edge to make it wider.
+      <b>Add</b> on a sound and <b>Add to song</b> on a beat now put it straight into that song (Add asks whether to bring the notes Listen plays, or the sound only); <b>Ctrl+Z</b> in the editor takes it back. A sound already in your song shows <b>Remove</b> instead of Add, which takes it out again. Drag the editor's left edge to make it wider.
       Your song keeps following the editor, so <b>Copy link</b> saves your work; UltraBox's File menu works as usual.
       <b>In editor</b> on a track opens that track (with your Edit changes) in the editor, to change it further.</li>
     <li>On a phone, to use sounds in your own song: in UltraBox, choose <b>File</b> then <b>Copy Song URL</b> (or copy the whole address bar), and press <b>Paste</b> next to <b>Your song</b> at the top.
-      Every sound now has an <b>Add</b> button, and every beat an <b>Add to song</b> button. Add as many as you like (<b>Undo</b> takes the last one back),
+      Every sound now has an <b>Add</b> button (with its melody, or the sound only), and every beat an <b>Add to song</b> button. Add as many as you like (<b>Undo</b> takes the last one back),
       then press <b>Open in UltraBox</b> in the bar at the bottom: UltraBox opens a copy of your song with all of them; keep working in that tab.
       If you change the song there, paste its new link before adding more.</li>
     <li>An UltraBox song lives in its link, so bookmark or copy the link of the tab you keep working in.</li>
@@ -18224,6 +18255,64 @@ const beatSongTools = function beatSongTools(Config, Song) {
         return toBase64(withChannels(json, [channel]));
     }
 
+    // The part of a note between two beats, or null when it plays nothing there. points: [{ beat, pitchBend, volume }].
+    function cutNote(note, from, to) {
+        const start = Math.max(from, note.points[0].beat);
+        const end = Math.min(to, note.points.at(-1).beat);
+        if (start >= end) return null;
+        const pointAt = beat => {
+            const next = note.points.findIndex(p => p.beat >= beat);
+            const b = note.points[next];
+            if (b.beat === beat) return b;
+            const a = note.points[next - 1];
+            const between = (beat - a.beat) / (b.beat - a.beat);
+            return { beat, pitchBend: Math.round(a.pitchBend + (b.pitchBend - a.pitchBend) * between), volume: Math.round(a.volume + (b.volume - a.volume) * between) };
+        };
+        const points = [pointAt(start), ...note.points.filter(p => p.beat > start && p.beat < end), pointAt(end)];
+        return { pitches: note.pitches, points, continuesLastPattern: start === from && (note.points[0].beat < from || note.continuesLastPattern) };
+    }
+
+    // Adds one sound as addSoundToSong does, with the notes of melodyText's last channel played once from bar 1 (repeated only to fill up a longer bar).
+    // The song keeps its tempo and key: the notes move to its key when followsKey is true, and the song gets more bars if the melody is longer.
+    function addMelodyToSong(songText, sound, melodyText, followsKey) {
+        const json = new Song(songText).toJsonObject();
+        const melody = new Song(melodyText).toJsonObject();
+        const source = melody.channels.at(-1);
+        const length = source.sequence.length * melody.beatsPerBar;
+        const barCount = Math.ceil(length / json.beatsPerBar);
+        const laps = Number.isInteger(barCount * json.beatsPerBar / length) ? barCount * json.beatsPerBar / length : 1;
+        const shift = sound.drum ? 0 : basePitch(melody.key) + 12 * melody.keyOctave + (followsKey ? keyShift(melody.key, json.key) : 0);
+        let notes = Array.from({ length: laps }, (_, lap) => source.sequence.flatMap((p, bar) => p === 0 ? [] : source.patterns[p - 1].notes.map(n => ({
+            pitches: n.pitches.map(pitch => pitch + shift),
+            points: n.points.map(({ tick, pitchBend, volume }) => ({ beat: lap * length + bar * melody.beatsPerBar + tick / melody.ticksPerBeat, pitchBend, volume })),
+            continuesLastPattern: n.continuesLastPattern === true,
+        })))).flat();
+        if (!sound.drum) notes = toSongPitches(notes, json.key, json.keyOctave);
+
+        const oldBarCount = json.channels[0].sequence.length;
+        if (barCount > oldBarCount) {
+            if (barCount > Config.barCountMax) throw new Error(`UltraBox allows ${Config.barCountMax} bars`);
+            for (const channel of json.channels) channel.sequence.push(...Array(barCount - oldBarCount).fill(0));
+            // A loop that ran to the song's end still does.
+            if (json.introBars + json.loopBars === oldBarCount) json.loopBars += barCount - oldBarCount;
+        }
+
+        const channel = { type: sound.drum ? "drum" : "pitch", name: sound.name, instruments: [sound.instrument], patterns: [], sequence: Array(json.channels[0].sequence.length).fill(0) };
+        const written = [];
+        for (let bar = 0; bar < barCount; bar++) {
+            const from = bar * json.beatsPerBar;
+            const inBar = notes.map(n => cutNote(n, from, from + json.beatsPerBar)).filter(Boolean)
+                .map(n => ({ ...n, points: n.points.map(({ beat, pitchBend, volume }) => ({ tick: (beat - from) * json.ticksPerBeat, pitchBend, volume })) }));
+            if (inBar.length === 0) continue;
+            const pattern = JSON.stringify({ instruments: [1], notes: inBar });
+            if (!written.includes(pattern)) written.push(pattern);
+            channel.sequence[bar] = written.indexOf(pattern) + 1;
+        }
+        channel.patterns = written.map(p => JSON.parse(p));
+        if (!sound.drum) channel.octaveScrollBar = Math.max(0, Math.min(Config.pitchOctaves - 2, Math.floor(middlePitch(notes) / 12) - 1));
+        return toBase64(withChannels(json, [channel]));
+    }
+
     // For each sound, the indexes of the channels holding it under its own name, as addSoundToSong puts it there. Volume is ignored.
     function channelsHolding(songText, sounds) {
         const channels = new Song(songText).toJsonObject().channels;
@@ -18251,7 +18340,7 @@ const beatSongTools = function beatSongTools(Config, Song) {
         return json;
     }
 
-    return { beatSong, addBeatToSong, addSoundToSong, channelsHolding, removeChannel, channelAlone, songSummary, partVolume };
+    return { beatSong, addBeatToSong, addSoundToSong, addMelodyToSong, channelsHolding, removeChannel, channelAlone, songSummary, partVolume };
 };
 const beatsClient = function beatsClient({ beats, tools, play, stop, isPlaying, siteUrl, soundOf, soundOptions, songBox, state, save, askDelete, share, songEditor }) {
     const beatCards = [...document.querySelectorAll(".beat-card")];
@@ -18516,7 +18605,12 @@ const beatsClient = function beatsClient({ beats, tools, play, stop, isPlaying, 
     const deletedCount = () => beatCards.filter(isDeleted).length;
 
     // Favourites and deleted sounds change while the page is open, so the sound lists are rebuilt (keeping each choice) when the view is shown.
+    // Rebuilding every list takes about half a second, so it is skipped while neither changed.
+    const soundChoices = () => JSON.stringify([state.favourites, state.deletedSounds]);
+    let listedChoices = soundChoices();
     function refreshSounds() {
+        if (listedChoices === soundChoices()) return;
+        listedChoices = soundChoices();
         for (const card of beatCards) {
             for (const row of rowsOf(card)) {
                 const select = field(card, "part-sound", row.id);
@@ -19298,15 +19392,6 @@ const deletedClient = function deletedClient({ state, save }) {
     const collectionsBox = document.getElementById("deleted-collections");
     const list = collectionsBox.querySelector(".deleted-collection-list");
     const empty = document.getElementById("deleted-empty");
-    const headings = {};
-    for (const [kind, id] of [["sounds", "sections"], ["beats", "beats"], ["tracks", "tracks"]]) {
-        const heading = document.createElement("h2");
-        heading.className = "deleted-heading";
-        heading.textContent = kind[0].toUpperCase() + kind.slice(1);
-        heading.hidden = true;
-        document.getElementById(id).before(heading);
-        headings[kind] = heading;
-    }
 
     // A restored collection whose name is in use again joins the live one.
     function restore(collection) {
@@ -19344,10 +19429,9 @@ const deletedClient = function deletedClient({ state, save }) {
             save();
         },
         // on: whether the Deleted page is shown. counts holds how many deleted sounds, beats and tracks match the search;
-        // shows the headings of the sections that have any, and the deleted collections that match. Returns how many collections are shown.
+        // shows the deleted collections that match. Returns how many collections are shown.
         show(on, counts, words) {
             const collections = on ? state.deletedCollections.filter(c => words.every(w => c.name.toLowerCase().includes(w))) : [];
-            for (const [kind, heading] of Object.entries(headings)) heading.hidden = !on || counts[kind] === 0;
             list.replaceChildren(...collections.map(row));
             collectionsBox.hidden = collections.length === 0;
             empty.hidden = !on || words.length > 0 || counts.sounds + counts.beats + counts.tracks + collections.length > 0;
@@ -20111,7 +20195,7 @@ const homeClient = function homeClient({ go, randomSound }) {
     };
 };
 const pageAboutClient = function pageAboutClient() {
-    const { pages, names, guideUrl } = {"pages":{"home":["Start here: every part of the gallery with how much is in it, and a random sound to try.","getting-started"],"all":["Every sound in the gallery, grouped by category. Press Listen to hear one and Add to put it in your song.","finding-sounds"],"favourites":["The sounds you starred with ☆. They are kept in this browser.","favourites-and-collections"],"recommended":["Sounds picked as a good place to start.","finding-sounds"],"new":["Sounds added since your last visit.","finding-sounds"],"similar":["Sounds whose settings are closest to this one, so they sound alike.","finding-sounds"],"deleted":["Sounds, beats, tracks and collections you deleted. Restore brings one back.","deleting-and-restoring"],"beats":["Ready-made drum and bass patterns. Switch parts on or off, swap their sounds, and add the beat to your song.","beats"],"saved-tracks":["The tracks you starred with ☆.","tracks"],"tracks":["Whole songs made from the gallery's sounds, grouped by genre. Listen to them, change them with Edit, or open them in the editor.","tracks"],"track-genre":["Every NAME track in the gallery.","tracks"],"song":["Your collection NAME: a group of sounds you picked. Rename, Delete and Share are next to the title.","favourites-and-collections"],"role":["Every sound in the NAME category.","finding-sounds"],"group":["Every sound in the NAME family of categories.","finding-sounds"],"genre":["Sounds that suit NAME.","finding-sounds"]},"names":{"role":{"Kicks":"The deep thump on the beat that drives a dance track.","Snares":"The sharp crack, usually on beats 2 and 4, that answers the kick.","Claps":"Hand-clap hits, used like a snare or layered on top of one.","Hats":"Short ticking hits that keep time between the kicks and snares.","Cymbals":"Crashes and rides: long splashy hits that mark the start of a section.","Percussion":"Extra hits such as toms, shakers and woodblocks that fill in a groove.","Bass":"The low notes under the music that you feel as much as hear.","Chords and stabs":"Several notes played at once, held as chords or as short punchy stabs.","Keys":"Piano, organ and electric piano sounds.","Leads":"Bright sounds that play the main tune on top.","Pads":"Soft, long sounds that hold chords in the background.","Plucks and bells":"Short notes that start bright and fade, for quick tunes and sparkle.","Risers":"Sounds that build up and up before a drop.","Drops and impacts":"Big hits for the moment a build-up lands.","Robots":"Talking-machine and computer sounds.","Vocals":"Voice-like sounds: oohs, aahs and shouts.","Other effects":"Swooshes, noises and other sounds that are not notes or drums."},"group":{"Drums":"Every drum sound: kicks, snares, claps, hats, cymbals and percussion.","Chords and melody":"Every sound that plays notes: bass, chords, keys, leads, pads, plucks and bells.","Effects":"Risers, drops, robots and other sounds for moments between the music.","Voices":"Every voice-like sound."},"genre":{"House":"Sounds for house: a steady four-to-the-floor beat around 120-128 bpm.","Progressive house":"Sounds for progressive house: house that builds slowly, with long pads and big melodies.","Techno":"Sounds for techno: driving, repeating and darker, around 125-140 bpm.","Hardcore":"Sounds for hardcore: very fast and hard, with distorted kicks.","Electro":"Sounds for electro: robotic, funky drum-machine grooves.","Dubstep & bass music":"Sounds for dubstep and bass music: heavy, moving basses and half-time drums.","Synthwave & retro":"Sounds for synthwave: the warm synths and drum machines of 1980s films and games.","Chill & ambient":"Sounds for chill and ambient music: soft, slow and spacious.","Funk & disco":"Sounds for funk and disco: bouncy basses, bright keys and groovy drums.","Cinematic":"Sounds for film-like music: big hits, swells and atmospheres."}},"guideUrl":"https://github.com/Sw3que/ultrabox-gallery"};
+    const { pages, names, guideUrl } = {"pages":{"home":["Start here: every part of the gallery with how much is in it, and a random sound to try.","getting-started"],"all":["Every sound in the gallery, grouped by category. Press Listen to hear one and Add to put it in your song.","finding-sounds"],"search":["Every sound, beat and track in the gallery that matches your search.","finding-sounds"],"favourites":["The sounds you starred with ☆. They are kept in this browser.","favourites-and-collections"],"recommended":["Sounds picked as a good place to start.","finding-sounds"],"new":["Sounds added since your last visit.","finding-sounds"],"similar":["Sounds whose settings are closest to this one, so they sound alike.","finding-sounds"],"deleted":["Sounds, beats, tracks and collections you deleted. Restore brings one back.","deleting-and-restoring"],"beats":["Ready-made drum and bass patterns. Switch parts on or off, swap their sounds, and add the beat to your song.","beats"],"saved-tracks":["The tracks you starred with ☆.","tracks"],"tracks":["Whole songs made from the gallery's sounds, grouped by genre. Listen to them, change them with Edit, or open them in the editor.","tracks"],"track-genre":["Every NAME track in the gallery.","tracks"],"song":["Your collection NAME: a group of sounds you picked. Rename, Delete and Share are next to the title.","favourites-and-collections"],"role":["Every sound in the NAME category.","finding-sounds"],"group":["Every sound in the NAME family of categories.","finding-sounds"],"genre":["Sounds that suit NAME.","finding-sounds"]},"names":{"role":{"Kicks":"The deep thump on the beat that drives a dance track.","Snares":"The sharp crack, usually on beats 2 and 4, that answers the kick.","Claps":"Hand-clap hits, used like a snare or layered on top of one.","Hats":"Short ticking hits that keep time between the kicks and snares.","Cymbals":"Crashes and rides: long splashy hits that mark the start of a section.","Percussion":"Extra hits such as toms, shakers and woodblocks that fill in a groove.","Bass":"The low notes under the music that you feel as much as hear.","Chords and stabs":"Several notes played at once, held as chords or as short punchy stabs.","Keys":"Piano, organ and electric piano sounds.","Leads":"Bright sounds that play the main tune on top.","Pads":"Soft, long sounds that hold chords in the background.","Plucks and bells":"Short notes that start bright and fade, for quick tunes and sparkle.","Risers":"Sounds that build up and up before a drop.","Drops and impacts":"Big hits for the moment a build-up lands.","Robots":"Talking-machine and computer sounds.","Vocals":"Voice-like sounds: oohs, aahs and shouts.","Other effects":"Swooshes, noises and other sounds that are not notes or drums."},"group":{"Drums":"Every drum sound: kicks, snares, claps, hats, cymbals and percussion.","Chords and melody":"Every sound that plays notes: bass, chords, keys, leads, pads, plucks and bells.","Effects":"Risers, drops, robots and other sounds for moments between the music.","Voices":"Every voice-like sound."},"genre":{"House":"Sounds for house: a steady four-to-the-floor beat around 120-128 bpm.","Progressive house":"Sounds for progressive house: house that builds slowly, with long pads and big melodies.","Techno":"Sounds for techno: driving, repeating and darker, around 125-140 bpm.","Hardcore":"Sounds for hardcore: very fast and hard, with distorted kicks.","Electro":"Sounds for electro: robotic, funky drum-machine grooves.","Dubstep & bass music":"Sounds for dubstep and bass music: heavy, moving basses and half-time drums.","Synthwave & retro":"Sounds for synthwave: the warm synths and drum machines of 1980s films and games.","Chill & ambient":"Sounds for chill and ambient music: soft, slow and spacious.","Funk & disco":"Sounds for funk and disco: bouncy basses, bright keys and groovy drums.","Cinematic":"Sounds for film-like music: big hits, swells and atmospheres."}},"guideUrl":"https://github.com/Sw3que/ultrabox-gallery"};
     const text = document.getElementById("view-about-text");
     const more = document.getElementById("view-about-more");
     // view: the page's { kind, name }.
@@ -20145,6 +20229,103 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         const scroller = scrollerOf(event.target, Math.sign(pixels));
         scroller.scrollTo({ top: scroller.scrollTop + pixels, behavior: "instant" });
     }, { passive: false });
+};
+const soundAddClient = function soundAddClient({ onAdd }) {
+    const menu = document.getElementById("add-menu");
+    const notesLabel = menu.querySelector(".add-menu-notes");
+    let opened = null;
+
+    function close() {
+        menu.hidden = true;
+        opened = null;
+    }
+    for (const item of menu.querySelectorAll("button")) {
+        item.addEventListener("click", () => {
+            const { card, button } = opened;
+            close();
+            button.focus({ preventScroll: true });
+            onAdd(card, item.dataset.notes === "true");
+        });
+    }
+    document.addEventListener("click", event => { if (opened && !opened.button.contains(event.target) && !menu.contains(event.target)) close(); });
+    document.addEventListener("keydown", event => {
+        if (!opened) return;
+        if (event.key === "Escape") { const { button } = opened; close(); button.focus({ preventScroll: true }); return; }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const items = [...menu.querySelectorAll("button")];
+        items[(items.indexOf(document.activeElement) + 1) % items.length].focus();
+    });
+
+    return function open(card, button) {
+        if (opened?.button === button) { close(); return; }
+        opened = { card, button };
+        notesLabel.textContent = card.querySelector(".sound-menu").dataset.kind === "drum" ? "With its rhythm" : "With its melody";
+        menu.hidden = false;
+        const box = button.getBoundingClientRect();
+        menu.style.top = `${box.bottom + window.scrollY + 6}px`;
+        menu.style.left = `${Math.max(8, Math.min(box.left, document.documentElement.clientWidth - menu.offsetWidth - 8)) + window.scrollX}px`;
+        menu.querySelector("button").focus({ preventScroll: true });
+    };
+};
+const searchScopeClient = function searchScopeClient({ onEverywhere, onPage }) {
+    const box = document.querySelector(".search-box");
+    const input = document.getElementById("search");
+    const label = box.querySelector(".search-scope-name");
+    const select = document.getElementById("search-scope");
+    const everywhereButton = document.getElementById("search-everywhere");
+    const everywhereValue = "everywhere";
+    const valueOf = ({ kind, name }) => JSON.stringify([kind, name ?? ""]);
+
+    // The list mirrors the side menu, section by section.
+    function options(page, title) {
+        const listed = [...document.querySelectorAll("aside details.fold")].map(fold => {
+            const group = document.createElement("optgroup");
+            group.label = fold.querySelector("summary").textContent;
+            group.append(...[...fold.querySelectorAll(".menu-item")].filter(item => !item.hidden)
+                .map(item => new Option(item.firstElementChild.textContent, valueOf(item.dataset))));
+            return group;
+        }).filter(group => group.children.length > 0);
+        const known = listed.some(group => [...group.children].some(option => option.value === valueOf(page)));
+        // Pages without a menu item, such as Similar to a sound.
+        const own = known || page.kind === "home" ? [] : [new Option(title, valueOf(page))];
+        return [new Option("Everywhere", everywhereValue), ...own, ...listed];
+    }
+
+    function searchEverywhere() {
+        onEverywhere();
+        input.focus();
+    }
+    everywhereButton.addEventListener("click", searchEverywhere);
+    select.addEventListener("change", () => {
+        if (select.value === everywhereValue) { searchEverywhere(); return; }
+        const [kind, name] = JSON.parse(select.value);
+        onPage({ kind, ...(name ? { name } : {}) });
+        input.focus();
+    });
+
+    return {
+        show(page, title, everywhere) {
+            select.replaceChildren(...options(page, title));
+            select.value = everywhere ? everywhereValue : valueOf(page);
+            label.textContent = everywhere ? "Everywhere" : title;
+            everywhereButton.hidden = everywhere;
+            box.classList.toggle("in-page", !everywhere);
+            input.placeholder = everywhere ? "Search all sounds, beats and tracks" : "Search: kick, echo, supersaw, Night Drive";
+        },
+    };
+};
+const kindHeadingsClient = function kindHeadingsClient() {
+    const headings = {};
+    for (const [kind, id] of [["sounds", "sections"], ["beats", "beats"], ["tracks", "tracks"]]) {
+        const heading = document.createElement("h2");
+        heading.className = "deleted-heading kind-heading";
+        heading.textContent = kind[0].toUpperCase() + kind.slice(1);
+        heading.hidden = true;
+        document.getElementById(id).before(heading);
+        headings[kind] = heading;
+    }
+    return { headings, show(on, counts) { for (const [kind, heading] of Object.entries(headings)) heading.hidden = !on || counts[kind] === 0; } };
 };
 (function railClient() {
     const rail = document.getElementById("rail");
@@ -20500,22 +20681,30 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     const songList = document.getElementById("song-list");
     const picker = document.getElementById("picker");
     const tracksPanel = document.getElementById("tracks");
-    const isTrackView = () => view.kind === "tracks" || view.kind === "saved-tracks" || view.kind === "track-genre";
+    const isTrackView = ({ kind }) => kind === "tracks" || kind === "saved-tracks" || kind === "track-genre";
     // The collection picker's sound; withFavourite adds a Favourites row (a track's Edit panel), and onPicked runs after each redraw it caused.
     let picking = null;
     // editorPanel is made further down; onMute only runs on a click, after the page has started.
     const settings = settingsClient({ onVolume: level => { if (synth) synth.volume = level; }, onMute: () => editorPanel.mute() });
     instantScrollClient({ enabled: settings.instantScroll });
     // What the side menu shows: { kind: "home" | "all" | "favourites" | "beats" | "group" | "role" | "genre" | "song" | "similar", name }; for "similar", name is a sound id.
+    // everywhere: true on it makes a search look through the whole gallery instead of this page.
     let view = settings.startView();
+    const searchWords = () => search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    // What the page shows: the view, or the results of a search everywhere (kind "search").
+    const shownView = () => view.everywhere && searchWords().length > 0 ? { kind: "search" } : view;
+    // Whether the last render showed results from everywhere.
+    let resultsShown = false;
+    function openView(target) {
+        view = target;
+        if (["beats", "search"].includes(shownView().kind)) beatsView.refreshSounds();
+        render();
+    }
     // Every page change goes through pages.go, so Back returns to the page before (page-history.mjs).
-    const pages = pageHistoryClient({
-        current: () => view,
-        open(target) {
-            view = target;
-            if (view.kind === "beats") beatsView.refreshSounds();
-            render();
-        },
+    const pages = pageHistoryClient({ current: () => view, open: openView });
+    const searchScope = searchScopeClient({
+        onEverywhere() { view.everywhere = true; openView(view); },
+        onPage: target => pages.go(target),
     });
     // A family whose submenu was folded shut by clicking it while open; it stays shut until the next menu click.
     let closedFamily = null;
@@ -20539,6 +20728,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     const isFavourite = card => state.favourites.includes(card.dataset.id);
 
     function inView(card) {
+        const view = shownView();
         if (view.kind === "favourites") return isFavourite(card);
         if (view.kind === "recommended") return card.dataset.recommended === "true";
         if (view.kind === "new") return onNewPage(card);
@@ -20564,22 +20754,40 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
 
     const counted = (count, word) => `${count} ${count === 1 ? word : `${word}s`}`;
 
+    // Search results can be long, so each kind's count jumps to its section.
+    function showSearchCounts(counts) {
+        const links = [["sounds", "sound"], ["beats", "beat"], ["tracks", "track"]].filter(([kind]) => counts[kind] > 0).map(([kind, word]) => {
+            const link = document.createElement("button");
+            link.type = "button";
+            link.className = "count-link";
+            link.textContent = counted(counts[kind], word);
+            link.addEventListener("click", () => kindHeadings[kind].scrollIntoView());
+            return link;
+        });
+        viewCount.replaceChildren(...links.flatMap((link, i) => i === 0 ? [link] : [", ", link]));
+        if (links.length === 0) viewCount.textContent = "Nothing found";
+    }
+
     // The Deleted page shows deleted sounds, beats, tracks and collections, each kind in its own section (deleted-view.mjs).
     function filter() {
-        const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const words = searchWords();
+        const view = shownView();
+        const searchView = view.kind === "search";
         const deletedView = view.kind === "deleted";
         const homeView = view.kind === "home";
         const counts = { sounds: 0, beats: 0, tracks: 0 };
-        if (isTrackView() || deletedView) counts.tracks = tracksView.show(deletedView ? "deleted" : view.kind === "saved-tracks" ? "saved" : "all", words, view.kind === "track-genre" ? view.name : null);
-        if (view.kind === "beats" || deletedView) counts.beats = beatsView.filter(words, deletedView, deletedView ? "normal" : sortSelect.value);
-        if (!isTrackView() && view.kind !== "beats" && !homeView) counts.sounds = filterSounds(words, deletedView);
+        if (isTrackView(view) || deletedView || searchView) counts.tracks = tracksView.show(deletedView ? "deleted" : view.kind === "saved-tracks" ? "saved" : "all", words, view.kind === "track-genre" ? view.name : null);
+        if (view.kind === "beats" || deletedView || searchView) counts.beats = beatsView.filter(words, deletedView, deletedView ? "normal" : sortSelect.value);
+        if (!isTrackView(view) && view.kind !== "beats" && !homeView) counts.sounds = filterSounds(words, deletedView);
         const collections = deletedPage.show(deletedView, counts, words);
+        showKindHeadings(deletedView || searchView, counts);
         home.show(homeView);
-        sections.hidden = homeView || (deletedView ? counts.sounds === 0 : view.kind === "beats" || isTrackView());
-        beatsPanel.hidden = deletedView ? counts.beats === 0 : view.kind !== "beats";
-        tracksPanel.hidden = deletedView ? counts.tracks === 0 : !isTrackView();
+        sections.hidden = homeView || (deletedView || searchView ? counts.sounds === 0 : view.kind === "beats" || isTrackView(view));
+        beatsPanel.hidden = deletedView || searchView ? counts.beats === 0 : view.kind !== "beats";
+        tracksPanel.hidden = deletedView || searchView ? counts.tracks === 0 : !isTrackView(view);
         if (deletedView) viewCount.textContent = [counted(counts.sounds, "sound"), counted(counts.beats, "beat"), counted(counts.tracks, "track"), counted(collections, "collection")].join(", ");
-        else if (isTrackView()) viewCount.textContent = counted(counts.tracks, "track");
+        else if (searchView) showSearchCounts(counts);
+        else if (isTrackView(view)) viewCount.textContent = counted(counts.tracks, "track");
         else if (view.kind === "beats") viewCount.textContent = counted(counts.beats, "beat");
         else if (homeView) viewCount.textContent = "";
         else viewCount.textContent = counted(counts.sounds, "sound");
@@ -20587,6 +20795,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
 
     // Normal keeps the category sections; any other order, and the similar and Deleted views, lay all cards out as one list.
     function arrange() {
+        const view = shownView();
         const byNormal = (a, b) => a.dataset.index - b.dataset.index;
         let ordered = null;
         if (view.kind === "similar") ordered = [view.name, ...cardById(view.name).dataset.similar.split("|")].map(cardById);
@@ -20627,8 +20836,14 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         newItem.hidden = newCount === 0 && view.kind !== "new";
     }
 
+    const pageTitle = view => view.kind === "home" ? "Home" : view.kind === "all" ? "All sounds" : view.kind === "favourites" ? "Favourites" : view.kind === "recommended" ? "Recommended" : view.kind === "new" ? "New since your last visit" : view.kind === "beats" ? "Beats"
+        : view.kind === "saved-tracks" ? "Saved tracks" : view.kind === "tracks" ? "All tracks" : view.kind === "track-genre" ? `${view.name} tracks` : view.kind === "deleted" ? "Deleted" : view.kind === "similar" ? `Similar to ${cardById(view.name).dataset.name}`
+        : view.kind === "search" ? "Search results" : view.name;
+
     function render() {
         if (view.kind === "song" && !songNamed(view.name)) view = { kind: "all" };
+        const shown = shownView();
+        resultsShown = shown.kind === "search";
         const live = liveCards();
         for (const item of document.querySelectorAll(".menu-item[data-kind=role]")) item.querySelector(".menu-count").textContent = live.filter(c => c.dataset.role === item.dataset.name).length;
         for (const item of document.querySelectorAll(".menu-item[data-kind=group]")) item.querySelector(".menu-count").textContent = live.filter(c => c.dataset.group === item.dataset.name).length;
@@ -20649,20 +20864,20 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         for (const item of document.querySelectorAll(".menu-item[data-kind=track-genre]")) item.querySelector(".menu-count").textContent = tracksView.genreCount(item.dataset.name);
         document.querySelector(".menu-item[data-kind=beats] .menu-count").textContent = beatsView.liveCount();
         document.querySelector(".menu-item[data-kind=deleted] .menu-count").textContent = cards.length - live.length + beatsView.deletedCount() + tracksView.deletedCount() + deletedPage.deletedCount();
-        if (view.kind === "home") home.render(homeTargets());
-        viewTitle.textContent = view.kind === "home" ? "Home" : view.kind === "all" ? "All sounds" : view.kind === "favourites" ? "Favourites" : view.kind === "recommended" ? "Recommended" : view.kind === "new" ? "New since your last visit" : view.kind === "beats" ? "Beats"
-            : view.kind === "saved-tracks" ? "Saved tracks" : view.kind === "tracks" ? "All tracks" : view.kind === "track-genre" ? `${view.name} tracks` : view.kind === "deleted" ? "Deleted" : view.kind === "similar" ? `Similar to ${cardById(view.name).dataset.name}` : view.name;
-        showPageAbout(view);
-        sortSelect.disabled = view.kind === "similar" || view.kind === "deleted" || view.kind === "home";
-        songBox.showBars(view.kind === "beats");
+        if (shown.kind === "home") home.render(homeTargets());
+        viewTitle.textContent = pageTitle(shown);
+        searchScope.show(view, pageTitle(view), view.everywhere === true || view.kind === "home");
+        showPageAbout(shown);
+        sortSelect.disabled = shown.kind === "similar" || shown.kind === "deleted" || shown.kind === "home";
+        songBox.showBars(shown.kind === "beats" || shown.kind === "search");
         arrange();
-        songButtons.hidden = view.kind !== "song";
+        songButtons.hidden = shown.kind !== "song";
         for (const card of cards) {
             const favourite = isFavourite(card);
             card.classList.toggle("liked", favourite);
             card.classList.toggle("is-new", isNew(card));
-            card.querySelector(".restore").hidden = view.kind !== "deleted";
-            card.querySelector(".delete-item").hidden = view.kind === "deleted";
+            card.querySelector(".restore").hidden = shown.kind !== "deleted";
+            card.querySelector(".delete-item").hidden = shown.kind === "deleted";
             const star = card.querySelector(".fav");
             star.textContent = favourite ? "★" : "☆";
             star.title = favourite ? "Remove from favourites" : "Add to favourites";
@@ -20810,8 +21025,11 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     picker.querySelector("form").addEventListener("submit", addSong);
     document.addEventListener("click", () => { picker.hidden = true; picking = null; });
     document.addEventListener("keydown", event => { if (event.key === "Escape") { picker.hidden = true; picking = null; } });
-    // Searching from Home searches all sounds.
-    search.addEventListener("input", () => { if (view.kind === "home") pages.go({ kind: "all" }); else filter(); });
+    // Searching from Home searches everywhere. Only a search that starts or stops showing results from everywhere redraws the whole page.
+    search.addEventListener("input", () => {
+        if (view.kind === "home") view.everywhere = true;
+        if ((shownView().kind === "search") !== resultsShown) openView(view); else filter();
+    });
     sortSelect.addEventListener("change", () => { localStorage.setItem(sortKey, sortSelect.value); render(); });
     document.getElementById("rename-song").addEventListener("click", () => {
         const song = songNamed(view.name);
@@ -20949,6 +21167,7 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
     });
     beatsView.songChanged(songBox.songText() !== null);
     const deletedPage = deletedClient({ state, save });
+    const { headings: kindHeadings, show: showKindHeadings } = kindHeadingsClient();
     const home = homeClient({
         go: target => pages.go(target),
         randomSound() {
@@ -20968,17 +21187,26 @@ const instantScrollClient = function instantScrollClient({ enabled }) {
         pickSound: (id, button, onPicked) => openPicker(id, button, { withFavourite: true, onPicked }) });
     const tracksView = tracksClient({ tracks, state, save, play, stop: stopListening, isPlaying: button => playingButton === button, synth: () => synth, siteUrl, askDelete, editor, songEditor, newness, sortOrder: () => sortSelect.value, isGenre: name => Boolean(document.querySelector(`.menu-item[data-kind=genre][data-name="${CSS.escape(name)}"]`)),
         genreOrder: [...document.querySelectorAll(".menu-item[data-kind=track-genre]")].map(item => item.dataset.name) });
+    const openAddMenu = soundAddClient({ onAdd(card, withNotes) {
+        try {
+            const { instrument, pitch } = soundOf(card.dataset.id);
+            const sound = { instrument: soundVolume.instrumentOf(card.dataset.id, soundEdit.instrumentOf(card.dataset.id, instrument)), pitch, name: card.dataset.name, drum: card.dataset.drum === "true" };
+            const songText = songBox.songText();
+            // Pitched drums (kicks) keep their pitch, as in a beat; everything else moves to the song's key.
+            songBox.add(withNotes ? tools.addMelodyToSong(songText, sound, soundMenu.preview(card).text, card.dataset.group !== "Drums") : tools.addSoundToSong(songText, sound), card.dataset.name);
+        } catch (e) {
+            alert(e.message);
+        }
+    } });
     for (const card of cards) {
-        card.querySelector(".add-sound").addEventListener("click", () => {
+        card.querySelector(".add-sound").addEventListener("click", event => {
             try {
                 const held = soundChannels.get(card.dataset.id);
                 if (held) {
                     songBox.remove(tools.removeChannel(songBox.songText(), held.at(-1)), card.dataset.name);
                     return;
                 }
-                const { instrument, pitch } = soundOf(card.dataset.id);
-                const sound = { instrument: soundVolume.instrumentOf(card.dataset.id, soundEdit.instrumentOf(card.dataset.id, instrument)), pitch, name: card.dataset.name, drum: card.dataset.drum === "true" };
-                songBox.add(tools.addSoundToSong(songBox.songText(), sound), card.dataset.name);
+                openAddMenu(card, event.currentTarget);
             } catch (e) {
                 alert(e.message);
             }
