@@ -90,8 +90,8 @@ Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Re
 
 **Learn**, at the top of the menu, plays drums, bass, chords and a melody together.
 
-- **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row, and **Undo** goes back.
-- **▶** plays one row alone. Under **Drum sounds**, the kick, the clap and the hats each have their own ▶, and a checkbox to switch them off.
+- **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row. **↶** brings back what that row had before, and **Undo** goes back for the whole beat.
+- **▶** plays one row alone. Under **Drum sounds**, the kick, the clap and the hats each have their own ▶, 🎲 (another sound) and ↶, and a checkbox to switch them off.
 - **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
 - **Why this works**, under the player, explains each pattern you hear.
 - The **lessons** at the top set up the player and list every rhythm, bassline, chord row or melody with what it does; click one to hear it.
