@@ -89,7 +89,9 @@ Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Re
 - **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row, and **Undo** goes back.
 - **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
 - **Why this works**, under the player, explains each pattern you hear.
-- The **lessons** at the top set up the player and let you compare two versions of one idea.
+- The **lessons** at the top set up the player and list every rhythm, bassline, chord row or melody with what it does; click one to hear it.
+- **Add an instrument** puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.
+- **Save as beat** keeps it under **Your beats** on the Beats page, where **Edit** opens it in Learn again.
 - **Add to song** puts it in your own song, as on Beats.
 
 ## Tracks
