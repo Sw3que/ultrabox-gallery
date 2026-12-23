@@ -81,6 +81,15 @@ Drum sounds have a second tab in that window, **Rhythm**: a grid of boxes, 4 bea
 - **+ New** adds another rhythm. The one you pick is what the sound plays with Listen, Add and Open, and all of them are in the sound's ⋯ menu.
 - **Save sound settings with this rhythm** keeps a copy of the sliders with it. **Sound settings** in the Sound tab lists every saved set, so you can switch between them.
 
+### Your own melody for any other sound
+
+Sounds that play notes, such as basses, pads and leads, have a **Melody** tab instead: a grid with time from left to right and low to high notes from bottom to top (a *piano roll*).
+
+- Click to add a note or take it away. Drag a note to make it longer or shorter. On a phone, tap, and set the length with **New notes last**.
+- Notes above each other play together as a chord.
+- **Notes** picks which notes the grid shows: the ones of a *Minor* (darker) or *Major* (brighter) scale always fit together. **Key** moves the whole melody up or down.
+- Bars, speed, 🎲 Random, names and saved sound settings work as for rhythms.
+
 ## Favourites and collections
 
 - **☆** on a sound makes it a favourite (beats have a ☆ too). *Favourites* in the menu lists them.
