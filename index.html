@@ -429,9 +429,10 @@
   .sound-edit-listen::after { content: "▶ Listen"; display: block; height: 0; overflow: hidden; visibility: hidden; }
   .sound-edit-listen.playing { border-color: var(--accent); color: var(--accent); }
   .sound-edit-group h4 { margin: 14px 0 4px; font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .sound-edit-row { display: grid; grid-template-columns: 7.5em 1fr 6.5em 1.4em; align-items: center; gap: 4px 10px; padding: 3px 0; }
+  .sound-edit-row { display: grid; grid-template-columns: 7.5em 1fr 8.5em 1.4em; align-items: center; gap: 4px 10px; padding: 3px 0; }
   .sound-edit-row > span { font-size: calc(14px * var(--text-scale, 1)); }
   .sound-edit-row .ends { grid-column: 2; display: flex; justify-content: space-between; font-size: calc(11px * var(--text-scale, 1)); color: var(--muted); margin-top: -6px; }
+  .sound-edit-row .ends .stored { color: var(--accent); }
   .sound-edit-row input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
   .sound-edit-row select { width: 100%; }
   .sound-edit-row output { font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -18188,7 +18189,7 @@
     <li><b>Listen</b> plays a sound or beat right here. <b>Open</b> opens it in UltraBox as a new song.
       The <b>Volume</b> slider under a sound makes it louder or softer for Listen, Add and Open; <b>↺</b> next to it (or a double-click) puts it back to 0. The speaker icon mutes the sound (so does dragging the slider all the way down); press it again for the volume you had before.</li>
     <li><b>✎</b> on a sound opens its edit window: plain sliders for how bright or dark it is, how much bass it has, how softly it starts and how long it rings on, room, echo, width, grit, left/right and pitch (hover a slider to read what it does).
-      Press <b>▶ Listen</b> there and move the sliders: you hear each change while it plays. Your edits are kept for Listen, Add and Open; <b>↺</b> undoes one slider, <b>Reset all</b> brings back the sound as it was. A ✎ in your accent colour means the sound is edited.</li>
+      Press <b>▶ Listen</b> there and move the sliders: you hear each change while it plays. Your edits are kept for Listen, Add and Open; <b>↺</b> undoes one slider, <b>Reset all</b> brings back the sound as it was. Listen plays every slider at exactly the percentage you set, but a song in UltraBox only knows fixed steps for some of them (Grit, Width and Echo have 8): the slider then shows <b>in UltraBox:</b> with the step Add and Open use. A ✎ in your accent colour means the sound is edited.</li>
     <li><b>☆</b> makes a sound one of your favourites.
       <b>New</b> in the menu (with a New label on each card) lists the sounds added since your last visit. New tracks get the label too. It goes away once you click or play another card; the sound stays on the New page until you leave it.</li>
     <li><b>Install as app</b> (in the menu) gives the gallery its own window and taskbar icon, or an icon on your phone's home screen. In Edge or Chrome it installs straight away;
@@ -19706,7 +19707,7 @@ const editorPanelClient = function editorPanelClient({ songBox, muted, onMutedPl
         },
     };
 };
-const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf, editKey, play, stop, isPlaying, extraGainDb }) {
+const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf, editKey, fineTune, play, stop, isPlaying, extraGainDb }) {
     const storageKey = "ultrabox-gallery-patterns";
     const names = Object.fromEntries(Object.entries({"pitched":[["original","Original"],["note","One note"],["melody","Melody"],["chord","Chord"]],"drum":[["original","Original"],["hit","One hit"],["beat","Every beat"],["groove","Groove"]]}).map(([kind, list]) => [kind, Object.fromEntries(list)]));
     const patternSong = function patternSong(tools, sound, pattern) {
@@ -19746,7 +19747,7 @@ const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf
         const pattern = patternOf(card);
         const level = levelsOf(card)[pattern];
         const gainDb = (typeof level === "number" ? Math.min(maxLift, targetLoudness - level) : 0) + extraGainDb(card);
-        return { text: songText(card, pattern), gainDb };
+        return { text: songText(card, pattern), gainDb, fineTune: instrument => fineTune(card.dataset.id, instrument) };
     }
 
     function showChoice() {
@@ -19790,8 +19791,8 @@ const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf
                 showChoice();
                 const listen = card.querySelector(".listen");
                 if (isPlaying(listen)) stop();
-                const { text, gainDb } = preview(card);
-                play(listen, text, gainDb);
+                const { text, gainDb, fineTune } = preview(card);
+                play(listen, text, gainDb, fineTune);
             });
         }
     }
@@ -19909,9 +19910,19 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
     const amount = (key, effect, range) => ({
         min: () => 0, max: () => range - 1,
         get: i => hasEffect(i, effect) ? toStep(i[key], range) : 0,
-        set: (i, v) => { setEffect(i, effect, v > 0); if (v > 0) i[key] = toPercent(v, range); },
+        set: (i, v) => { const step = Math.round(v); setEffect(i, effect, step > 0); if (step > 0) i[key] = toPercent(step, range); },
+        fine: (live, v) => { live.effects |= 1 << C.effectNames.indexOf(effect); live[key] = v; },
         show: v => v === 0 ? "off" : `${toPercent(v, range)}%`,
     });
+    const lowPass = 0, highPass = 1;
+    const setLiveFilter = (live, type, step) => { live.eqFilter.controlPoints.find(p => p.type === type).freq = step; };
+    // A tail between two of UltraBox's lengths. Under one tick would divide by zero in the synth.
+    function tailTicks(v) {
+        const low = Math.floor(v);
+        const ticks = C.fadeOutTicks[low] + (C.fadeOutTicks[low + 1] - C.fadeOutTicks[low]) * (v - low);
+        return Math.abs(ticks) < 1 ? -1 : ticks;
+    }
+    const percent = (v, range) => `${Math.round(100 * v / range)}%`;
     const fadeInSeconds = s => Math.round(10000 * 0.0125 * (0.95 * s + 0.05 * s * s)) / 10000;
     const fadeInSetting = seconds => Math.max(0, Math.min(C.fadeInRange - 1, Math.round((-0.95 + Math.sqrt(0.9025 + 0.2 * seconds / 0.0125)) / 0.1)));
     const tailWords = ["Very tight", "Tight", "Snappy", "Short", "Normal", "Tiny tail", "Short tail", "Tail", "Long tail", "Longer tail", "Longest tail"];
@@ -19920,52 +19931,72 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
     const beats = n => `${+n.toFixed(2)} beat${n === 1 ? "" : "s"}`;
 
     // Each control: group, label, the words at both ends, tip (plain words: what it does, what to listen for), and get/set on instrument JSON.
+    // A value may lie between UltraBox's steps: set rounds it to the nearest, fine(live, value) puts the exact one on the synth's instrument.
+    // exact: set needs no rounding worth telling. steps: how many positions the slider has (100 unless given).
     // applies(instrument, drum) leaves a control out of a sound it does not fit; off(instrument) greys it out (echo timing without echo).
     const controls = [
         { key: "brightness", group: "Tone", label: "Brightness", ends: ["Darker", "Brighter"],
           tip: "Cuts the high frequencies (a low-pass filter). Turn it down if the sound is harsh, fizzy or too sharp; all the way up lets everything through.",
           min: () => 0, max: i => i.eqFilterType ? 10 : C.filterFreqRange,
           get: i => i.eqFilterType ? (i.eqSimpleCut ?? 10) : (eqPoint(i, "low-pass") ? stepOf(eqPoint(i, "low-pass").cutoffHz) : C.filterFreqRange),
-          set: (i, v) => { if (i.eqFilterType) i.eqSimpleCut = v; else setEqPoint(i, "low-pass", v >= C.filterFreqRange ? null : hzOf(v), 0.7071); },
-          show: (v, i) => i.eqFilterType ? `${v} of 10` : v >= C.filterFreqRange ? "open" : formatHz(hzOf(v)) },
+          set: (i, v) => { const step = Math.round(v); if (i.eqFilterType) i.eqSimpleCut = step; else setEqPoint(i, "low-pass", v >= C.filterFreqRange ? null : hzOf(Math.min(step, C.filterFreqRange - 1)), 0.7071); },
+          fine: (live, v) => { if (live.eqFilterType) live.eqFilterSimpleCut = v; else setLiveFilter(live, lowPass, Math.min(v, C.filterFreqRange - 1)); },
+          show: (v, i) => i.eqFilterType ? percent(v, 10) : v >= C.filterFreqRange ? "open" : `${percent(v, C.filterFreqRange)} · ${formatHz(hzOf(v))}` },
         { key: "bassCut", group: "Tone", label: "Bass cut", ends: ["Full", "Thin"],
           tip: "Takes away the low end (a high-pass filter). Turn it up if the sound is boomy or muddy, or clashes with the bass and kick.",
           applies: i => !i.eqFilterType, min: () => 0, max: () => 24,
           get: i => eqPoint(i, "high-pass") ? Math.max(1, stepOf(eqPoint(i, "high-pass").cutoffHz)) : 0,
-          set: (i, v) => setEqPoint(i, "high-pass", v === 0 ? null : hzOf(v), 0.7071),
-          show: v => v === 0 ? "off" : formatHz(hzOf(v)) },
+          set: (i, v) => setEqPoint(i, "high-pass", Math.round(v) === 0 ? null : hzOf(Math.round(v)), 0.7071),
+          // Under half a step the instrument has no filter to move, and the cut (about 30 Hz) is too low to hear.
+          fine: (live, v) => { if (Math.round(v) > 0) setLiveFilter(live, highPass, v); },
+          show: v => v === 0 ? "off" : `${percent(v, 24)} · ${formatHz(hzOf(v))}` },
         { key: "attack", group: "Shape", label: "Soft start", ends: ["Instant", "Slow"],
           tip: "How long each note takes to fade in. A little takes the click off the start; a lot turns it into a slow swell (a pad).",
           min: () => 0, max: () => C.fadeInRange - 1,
-          get: i => fadeInSetting(i.fadeInSeconds ?? 0), set: (i, v) => { i.fadeInSeconds = fadeInSeconds(v); },
-          show: v => v === 0 ? "instant" : `${fadeInSeconds(v)} s` },
+          get: i => fadeInSetting(i.fadeInSeconds ?? 0), set: (i, v) => { i.fadeInSeconds = fadeInSeconds(Math.round(v)); },
+          fine: (live, v) => { live.fadeIn = v; },
+          show: v => v === 0 ? "instant" : `${percent(v, C.fadeInRange - 1)} · ${fadeInSeconds(v).toFixed(3)} s` },
         { key: "release", group: "Shape", label: "Tail", ends: ["Short", "Long"],
           tip: "How long each note rings on after it ends. Shorter is tighter and punchier; longer is smoother and blurs notes together.",
           min: () => 0, max: () => C.fadeOutTicks.length - 1,
           get: i => { const t = i.fadeOutTicks ?? -1; return C.fadeOutTicks.reduce((best, x, k) => Math.abs(x - t) < Math.abs(C.fadeOutTicks[best] - t) ? k : best, 0); },
-          set: (i, v) => { i.fadeOutTicks = C.fadeOutTicks[v]; }, show: v => tailWords[v] ?? String(v) },
+          set: (i, v) => { i.fadeOutTicks = C.fadeOutTicks[Math.round(v)]; },
+          fine: (live, v) => { live.getFadeOutTicks = () => tailTicks(v); },
+          show: v => `${percent(v, C.fadeOutTicks.length - 1)} · ${tailWords[Math.round(v)]}` },
         { key: "reverb", group: "Space", label: "Room", ends: ["Dry", "Big hall"],
           tip: "Reverb: the sound of a room around it. More puts it further away; too much makes it washy.", ...amount("reverb", "reverb", C.reverbRange) },
         { key: "echo", group: "Space", label: "Echo", ends: ["None", "Many repeats"],
           tip: "Repeats of each note that fade out. More means more repeats.", ...amount("echoSustain", "echo", C.echoSustainRange) },
         { key: "echoTiming", group: "Space", label: "Echo timing", ends: ["Quick", "Slow"],
           tip: "The time between the echo's repeats. Only heard when Echo is on.",
-          off: i => !hasEffect(i, "echo"), min: () => 0, max: () => C.echoDelayRange - 1,
+          // Whole steps only: they are the times that stay on the beat.
+          off: i => !hasEffect(i, "echo"), min: () => 0, max: () => C.echoDelayRange - 1, steps: C.echoDelayRange - 1,
           get: echoDelayOf, set: (i, v) => { i.echoDelayBeats = Math.round(1000 * (v + 1) * C.echoDelayStepTicks / ticksPerBeat) / 1000; },
           show: v => beats((v + 1) * C.echoDelayStepTicks / ticksPerBeat) },
         { key: "pan", group: "Space", label: "Left / right", ends: ["Left", "Right"],
           tip: "Where the sound sits between your left and right speaker.",
-          min: () => -50, max: () => 50, get: i => hasEffect(i, "panning") ? Math.round((i.pan ?? 0) / 2) : 0,
-          set: (i, v) => { setEffect(i, "panning", true); i.pan = v * 2; },
+          min: () => -50, max: () => 50, steps: 200, get: i => hasEffect(i, "panning") ? Math.round((i.pan ?? 0) / 2) : 0,
+          set: (i, v) => { setEffect(i, "panning", true); i.pan = Math.round(v) * 2; },
+          fine: (live, v) => { live.pan = C.panCenter + v; },
           show: v => v === 0 ? "middle" : `${Math.abs(v * 2)}% ${v < 0 ? "left" : "right"}` },
         { key: "chorus", group: "Character", label: "Width", ends: ["Narrow", "Wide"],
           tip: "Chorus: copies of the sound, slightly out of tune, which make it wider and thicker. Too much sounds wobbly.", ...amount("chorus", "chorus", C.chorusRange) },
         { key: "distortion", group: "Character", label: "Grit", ends: ["Clean", "Dirty"],
           tip: "Distortion: makes the sound rougher and more aggressive. A little adds warmth; a lot gets harsh.", ...amount("distortion", "distortion", C.distortionRange) },
         { key: "pitch", group: "Character", label: "Pitch", ends: ["Lower", "Higher"],
-          tip: "Moves the whole sound up or down, in semitones (12 is one octave). Notes you play move with it.",
-          min: () => -12, max: () => 12, get: i => hasEffect(i, "pitch shift") ? (i.pitchShiftSemitones ?? 12) - 12 : 0,
-          set: (i, v) => { setEffect(i, "pitch shift", v !== 0); if (v !== 0) i.pitchShiftSemitones = 12 + v; },
+          tip: "Moves the whole sound up or down, in semitones (12 is one octave). Notes you play move with it. Parts of a semitone sound out of tune with other sounds.",
+          min: () => -12, max: () => 12, steps: 240, exact: true, get: i => hasEffect(i, "pitch shift") ? (i.pitchShiftSemitones ?? 12) - 12 : 0,
+          // Whole semitones are UltraBox's pitch shift; the rest goes on top of the sound's own detune, which UltraBox keeps in cents.
+          // UltraBox multiplies a drum channel's detune by its noise interval.
+          set: (i, v, drum) => {
+              const semitones = Math.round(v);
+              setEffect(i, "pitch shift", semitones !== 0);
+              if (semitones !== 0) i.pitchShiftSemitones = 12 + semitones;
+              if (semitones === v) return;
+              const ownCents = hasEffect(i, "detune") ? i.detuneCents : 0;
+              setEffect(i, "detune", true);
+              i.detuneCents = ownCents + Math.round(100 * (v - semitones) / (drum ? C.noiseInterval : 1));
+          },
           show: v => v === 0 ? "as is" : Math.abs(v) === 12 ? `octave ${v > 0 ? "up" : "down"}` : `${v > 0 ? "+" : ""}${v}` },
         { key: "vibrato", group: "Character", label: "Wobble", choices: vibratos,
           tip: "Vibrato: the pitch wavers up and down, like a singer holding a note.",
@@ -19975,6 +20006,17 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
     ];
     const controlByKey = Object.fromEntries(controls.map(c => [c.key, c]));
 
+    const drumChannelIds = new Set(cards.filter(c => c.dataset.drum === "true").map(c => c.dataset.id));
+    const isDrumChannel = id => drumChannelIds.has(id);
+    // Slider positions are whole numbers from 0 to steps; own is the sound's own value, which may lie between two positions.
+    const stepsOf = control => control.steps ?? 100;
+    const positionOf = (control, instrument, value) => Math.round(stepsOf(control) * (value - control.min(instrument)) / (control.max(instrument) - control.min(instrument)));
+    const valueAt = (control, instrument, position) => {
+        const own = control.get(instrument);
+        if (position === positionOf(control, instrument, own)) return own;
+        return +(control.min(instrument) + position * (control.max(instrument) - control.min(instrument)) / stepsOf(control)).toFixed(4);
+    };
+
     const editsOf = id => state.soundEdits[id] ?? {};
     const isEdited = id => Object.keys(editsOf(id)).length > 0;
     // Edits are applied in the controls' order to a copy of the sound's own instrument.
@@ -19982,8 +20024,15 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const edits = editsOf(id);
         if (Object.keys(edits).length === 0) return instrument;
         const copy = structuredClone(instrument);
-        for (const control of controls) if (control.key in edits) control.set(copy, edits[control.key]);
+        const drum = isDrumChannel(id);
+        for (const control of controls) if (control.key in edits) control.set(copy, edits[control.key], drum);
         return copy;
+    }
+    // live is the synth's instrument, loaded from instrumentOf's settings.
+    function fineTune(id, live) {
+        delete live.getFadeOutTicks;
+        const edits = editsOf(id);
+        for (const control of controls) if (control.fine && !Number.isInteger(edits[control.key] ?? 0)) control.fine(live, edits[control.key]);
     }
 
     const dialog = document.getElementById("sound-edit");
@@ -19998,16 +20047,22 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         if (!isPlaying(listen) && !isPlaying(card.querySelector(".listen"))) return;
         const song = synth().song;
         const index = song.channels.length - 1;
-        song.channels[index].instruments[0].fromJsonObject(instrumentOf(card.dataset.id, soundOf(card.dataset.id).instrument), song.getChannelIsNoise(index), false, false, false);
+        const live = song.channels[index].instruments[0];
+        live.fromJsonObject(instrumentOf(card.dataset.id, soundOf(card.dataset.id).instrument), song.getChannelIsNoise(index), false, false, false);
+        fineTune(card.dataset.id, live);
     }
     function showState() {
         const id = card.dataset.id;
         const original = soundOf(id).instrument;
         const edited = instrumentOf(id, original);
-        for (const { control, row, input, output, reset } of rows) {
-            const value = control.get(edited);
-            input.value = value;
-            if (output) output.textContent = control.show(value, edited);
+        for (const { control, row, input, output, stored, reset } of rows) {
+            const value = editsOf(id)[control.key] ?? control.get(original);
+            input.value = control.choices ? value : positionOf(control, original, value);
+            if (output) {
+                output.textContent = control.show(value, edited);
+                const inUltraBox = control.show(control.exact ? value : Math.round(value), edited);
+                stored.textContent = inUltraBox === output.textContent ? "" : `in UltraBox: ${inUltraBox}`;
+            }
             const moved = control.key in editsOf(id);
             row.classList.toggle("moved", moved);
             row.classList.toggle("off", Boolean(control.off?.(edited)));
@@ -20043,18 +20098,18 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         groups.innerHTML = [...new Set(shown.map(c => c.group))].map(group => `<section class="sound-edit-group"><h4>${group}</h4>${shown.filter(c => c.group === group).map(c => `
           <div class="sound-edit-row" data-key="${c.key}" title="${c.tip}"><span>${c.label}</span>
             ${c.choices ? `<select>${c.choices.map(([, word], k) => `<option value="${k}">${word}</option>`).join("")}</select><span></span>`
-                : `<input type="range" min="${c.min(instrument)}" max="${c.max(instrument)}" step="1"><output></output>`}
+                : `<input type="range" min="0" max="${stepsOf(c)}" step="1"><output></output>`}
             <button type="button" class="row-reset" title="Back to this sound's own setting" aria-label="Reset ${c.label}">↺</button>
-            ${c.ends ? `<span class="ends"><span>${c.ends[0]}</span><span>${c.ends[1]}</span></span>` : ""}
+            ${c.ends ? `<span class="ends"><span>${c.ends[0]}</span><span class="stored" title="A song link only holds UltraBox's own steps, so Add and Open use the nearest one. Listen plays your exact setting."></span><span>${c.ends[1]}</span></span>` : ""}
           </div>`).join("")}</section>`).join("");
         rows = shown.map(control => {
             const row = groups.querySelector(`[data-key="${control.key}"]`);
             const input = row.querySelector("input, select");
             const reset = row.querySelector(".row-reset");
-            input.addEventListener("input", () => setValue(control.key, Number(input.value)));
+            input.addEventListener("input", () => setValue(control.key, control.choices ? Number(input.value) : valueAt(control, soundOf(card.dataset.id).instrument, Number(input.value))));
             input.addEventListener("change", keep);
             reset.addEventListener("click", () => { setValue(control.key, control.get(soundOf(card.dataset.id).instrument)); keep(); });
-            return { control, row, input, output: row.querySelector("output"), reset };
+            return { control, row, input, output: row.querySelector("output"), stored: row.querySelector(".stored"), reset };
         });
         showState();
         card.querySelector(".edit-sound").classList.add("open");
@@ -20063,8 +20118,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
 
     listen.addEventListener("click", () => {
         if (isPlaying(listen)) return stop();
-        const { text, gainDb } = preview(card);
-        play(listen, text, gainDb);
+        const { text, gainDb, fineTune } = preview(card);
+        play(listen, text, gainDb, fineTune);
     });
     dialog.querySelector(".sound-edit-reset").addEventListener("click", () => {
         delete state.soundEdits[card.dataset.id];
@@ -20083,7 +20138,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         button.addEventListener("click", () => open(target));
     }
 
-    return { instrumentOf, isEdited };
+    return { instrumentOf, fineTune, isEdited };
 };
 const pageHistoryClient = function pageHistoryClient({ current, open }) {
     const back = document.getElementById("page-back");
@@ -22047,7 +22102,8 @@ const kindHeadingsClient = function kindHeadingsClient() {
         playingButton = null;
     }
     // gainDb lifts or lowers the whole song before UltraBox's limiter, so a lifted sound cannot clip.
-    function play(button, songText, gainDb = 0) {
+    // fineTune(instrument) sets values a link cannot hold on the instrument of the song's last channel, which holds the sound (sound-edit.mjs).
+    function play(button, songText, gainDb = 0, fineTune = null) {
         if (playingButton) stopListening();
         settings.warnIfMuted();
         if (!synth) {
@@ -22056,6 +22112,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
             synth.anticipatePoorPerformance = true;
         }
         synth.setSong(songText);
+        fineTune?.(synth.song.channels.at(-1).instruments[0]);
         // UltraBox multiplies by the master gain twice.
         if (gainDb !== 0) synth.song.masterGain *= Math.sqrt(10 ** (gainDb / 20));
         synth.snapToStart();
@@ -22069,7 +22126,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     }
     for (const card of cards) {
         const button = card.querySelector(".listen");
-        button.addEventListener("click", () => playingButton === button ? stopListening() : (({ text, gainDb }) => play(button, text, gainDb))(soundMenu.preview(card)));
+        button.addEventListener("click", () => playingButton === button ? stopListening() : (({ text, gainDb, fineTune }) => play(button, text, gainDb, fineTune))(soundMenu.preview(card)));
         card.addEventListener("click", () => newness.markSeen(card.dataset.id));
     }
     // A card loses its New label once another card is clicked; on the New page it stays until the page is left.
@@ -22131,7 +22188,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     } });
     const editorPanel = editorPanelClient({ songBox, muted: settings.muted, onMutedPlay: settings.warnIfMuted });
     const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: tunedLink });
-    const soundMenu = soundMenuClient({ cards, tools, soundOf: tunedSoundOf, linkOf: tunedLink, editKey: card => JSON.stringify(state.soundEdits[card.dataset.id] ?? {}), play, stop: stopListening, isPlaying: button => playingButton === button, extraGainDb: soundVolume.gainDb });
+    const soundMenu = soundMenuClient({ cards, tools, soundOf: tunedSoundOf, linkOf: tunedLink, editKey: card => JSON.stringify(state.soundEdits[card.dataset.id] ?? {}), fineTune: soundEdit.fineTune, play, stop: stopListening, isPlaying: button => playingButton === button, extraGainDb: soundVolume.gainDb });
     // A track or beat replaces the song in the editor; the editor keeps the old one in its song recovery, but asking first avoids a surprise.
     const songEditor = {
         open(text, name) {
