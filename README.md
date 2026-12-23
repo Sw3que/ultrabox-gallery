@@ -56,9 +56,18 @@ Already have a song? Copy its link, press **Your song** at the top and then **Pa
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
 - **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
 
-### UltraBox originals
+## Create sound
 
-The 202 sounds that come with UltraBox, unedited and in the same groups as in the editor: *Retro*, *Keyboard*, *Guitar*, *Brass* and so on. They have their own section in the menu and work like every other sound, so you can star them, change them with **✎** and add them to your song. They stay out of **All sounds**, the categories and **Random sound**.
+Make sounds of your own, starting from a basic one:
+
+1. Open **UltraBox originals** in the menu, under **Create sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge.
+2. Press **✎ Create** on one you like, and **▶ Listen** in the window that opens.
+3. Move the sliders until it sounds right. The **Melody** tab (**Rhythm** for drums) changes the notes it plays.
+4. Give it a name and a category, and press **Save as my sound**.
+
+Your sound gets its own card under **My sounds**, and also appears in **All sounds** and its category. It works like every other sound: star it, add it to your song, or pick it in **Beats** and **Learn**. To change it later, press **✎** on its card and then **Save changes**. The **✎** window of every other sound can save a copy as your own sound too.
+
+**Imported sounds** is still empty.
 
 ## Editing a sound
 
@@ -90,6 +99,8 @@ Sounds that play notes, such as basses, pads and leads, have a **Melody** tab in
 - **Notes** picks which notes the grid shows: the ones of a *Minor* (darker) or *Major* (brighter) scale always fit together. **Key** moves the whole melody up or down.
 - Bars, speed, 🎲 Random, names and saved sound settings work as for rhythms.
 
+**Use on another sound**, beside the name of a melody or rhythm, puts a copy on another sound, moved to where that sound plays best. Changing the copy leaves the first one alone.
+
 ## Favourites and collections
 
 - **☆** on a sound makes it a favourite (beats have a ☆ too). *Favourites* in the menu lists them.
@@ -119,6 +130,7 @@ Sounds that play notes, such as basses, pads and leads, have a **Melody** tab in
 - **Why this works**, under the player, explains each pattern you hear.
 - The **lessons** at the top set up the player and list every rhythm, bassline, chord row or melody with what it does; click one to hear it.
 - **Add an instrument** puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.
+- **Your own melodies and rhythms** are in the lists too: melodies under *My melodies* for the bass, chords, melody and most extra instruments, rhythms under **Drum sounds**. The ready-made bass and melody follow chords you made.
 - **Save as beat** suggests a random name (🎲 gives another, or type your own) and keeps it under **Your beats** on the Beats page, where **Edit** opens it in Learn again.
 - **Add to song** puts it in your own song, as on Beats.
 
