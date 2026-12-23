@@ -29,18 +29,18 @@ Nothing to download or sign up for. New sounds show up by themselves, marked **N
 ### On a PC: the editor beside the gallery
 
 1. Press **Open editor here** (top right). UltraBox opens on the right side of the page.
-2. Press **Add** on any sound and choose **With its melody** (the notes you hear with Listen; **With its rhythm** on a drum) or **Sound only**. It appears as a new channel in your song, and in the channel list under **Your song**. The button then turns into **Remove**, which takes the sound out again.
+2. Press **Add** on any sound and choose **With its melody** (the notes you hear with Listen; **With its rhythm** on a drum) or **Sound only**. It appears as a new channel in your song, and in the channel list under **Your song** (the button next to **Sort** opens it). The button then turns into **Remove**, which takes the sound out again.
 3. Made a mistake? Press **Ctrl+Z** in the editor, or **✕** next to the channel.
 4. When you are done, save your song in UltraBox with **File**, or press **Copy link** to keep the song's link.
 
 ![The editor open beside the gallery, with two sounds added](docs/editor.png)
 
-Already have a song? Press **Paste** next to **Your song** with your song's link copied, and the sounds you add go into that song.
+Already have a song? Copy its link, press **Your song** at the top and then **Paste**, and the sounds you add go into that song.
 
 ### On a phone: through the song link
 
 1. In UltraBox, copy your song's link (**File → Copy Song URL**).
-2. In the gallery, press **Paste** next to **Your song**.
+2. In the gallery, press **Your song** at the top, then **Paste**.
 3. Press **Add** on the sounds you want, with their melody or the sound only (**Remove** takes one out again). A bar at the bottom shows what was added, with **Undo**.
 4. Press **Open in UltraBox** to continue with your song there.
 
@@ -55,6 +55,10 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 - **New** appears in the menu when sounds were added since your last visit.
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
 - **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
+
+### UltraBox originals
+
+The 202 sounds that come with UltraBox, unedited and in the same groups as in the editor: *Retro*, *Keyboard*, *Guitar*, *Brass* and so on. They have their own section in the menu and work like every other sound, so you can star them, change them with **✎** and add them to your song. They stay out of **All sounds**, the categories and **Random sound**.
 
 ## Editing a sound
 
