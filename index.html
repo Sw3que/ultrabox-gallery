@@ -529,6 +529,49 @@
   .home-tile.random .count { color: var(--text); }
 
 
+  #learn { margin: 8px 0 16px; }
+  #learn-lessons { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .learn-label { color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+  .learn-lesson { flex: none; border-radius: 999px; padding: 4px 14px; font-size: calc(14px * var(--text-scale, 1)); }
+  .learn-lesson.open { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  #learn-lesson-text { border-left: 3px solid var(--accent); padding: 2px 14px; margin-bottom: 14px; max-width: 760px; }
+  #learn-lesson-text p { margin: 0 0 8px; }
+  #learn-lesson-text .learn-compare { display: flex; flex-wrap: wrap; gap: 8px; }
+  .learn-compare button.chosen { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .learn-player { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: var(--card-pad); display: flex; flex-direction: column; gap: 12px; }
+  .learn-player p { margin: 0; }
+  .learn-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #learn-surprise { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; border-radius: 999px; padding: 7px 18px; }
+  #learn-previous, #learn-add, #learn-open { border-radius: 999px; padding: 4px 14px; }
+  #learn-previous:disabled, #learn-add:disabled { opacity: 0.45; cursor: default; }
+  .learn-options { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: calc(14px * var(--text-scale, 1)); }
+  .learn-player select, .learn-player input[type=number] { min-width: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
+  #learn-bpm { width: 64px; }
+  #learn-note { color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+  #learn-error { color: var(--danger); font-size: calc(13px * var(--text-scale, 1)); }
+  .learn-row { display: grid; grid-template-columns: 92px minmax(130px, 1fr) max-content minmax(0, 2fr); gap: 6px 10px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+  .learn-row.off > :not(.learn-name) { opacity: 0.5; }
+  .learn-name { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .learn-buttons { display: flex; gap: 6px; }
+  .learn-buttons button { width: 34px; padding: 3px 0; font-size: calc(14px * var(--text-scale, 1)); }
+  .learn-lock.on { border-color: var(--gold); background: var(--gold-soft); }
+  .learn-sounds { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content 52px; gap: 6px; align-items: center; }
+  .learn-sound-label { font-size: calc(13px * var(--text-scale, 1)); cursor: default; }
+  .learn-drum-sounds summary { cursor: pointer; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+  .learn-drum-sounds[open] summary { margin-bottom: 6px; }
+  #learn-why dt { color: var(--accent); }
+  /* Follows the space the player gets, so it also stacks beside the docked editor. */
+  #learn { container-type: inline-size; }
+  @container (max-width: 720px) {
+    .learn-row { grid-template-columns: 1fr max-content; }
+    .learn-pattern { grid-column: 1 / -1; grid-row: 2; }
+    .learn-sounds, .learn-drum-sounds { grid-column: 1 / -1; }
+    .learn-drum-sounds .learn-sounds { grid-column: auto; }
+    #learn-why { grid-template-columns: 1fr; gap: 2px; }
+    #learn-why dd { margin-bottom: 10px; }
+  }
+
+
   #view-about { margin: -6px 0 14px; color: var(--muted); font-size: calc(14px * var(--text-scale, 1)); max-width: 820px; }
   #view-about-more { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
   #view-about-more:hover { text-decoration: underline; }
@@ -550,6 +593,7 @@
   #view-count .count-link:hover { text-decoration: underline; }
 
   .menu-item[data-kind=home] span:first-child::before { content: "⌂ "; color: var(--muted); }
+  .menu-item[data-kind=learn] span:first-child::before { content: "♪ "; color: var(--muted); }
   aside .home-item { margin-bottom: 6px; }
   .aside-head { display: flex; justify-content: space-between; align-items: center; }
   #menu-toggle { display: none; }
@@ -571,6 +615,7 @@
 <aside>
   <div class="aside-head"><div class="title-row"><h1>Sound gallery</h1><button id="settings-toggle" type="button" title="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button id="mute-toggle" type="button" title="Mute the page" aria-label="Mute the page" aria-pressed="false"><svg class="icon-on" viewBox="0 0 17 16" width="14" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor" stroke="none"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5"/><path d="M13.5 3.5a6.5 6.5 0 0 1 0 9"/></svg><svg class="icon-off" viewBox="0 0 17 16" width="14" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor" stroke="none"/><path d="M11.5 5.5l4 5M15.5 5.5l-4 5"/></svg></button></div><button id="menu-toggle" type="button">Menu</button></div>
   <button type="button" class="menu-item home-item" data-kind="home" data-name=""><span>Home</span><span class="menu-count"></span></button>
+  <button type="button" class="menu-item home-item" data-kind="learn" data-name=""><span>Learn</span><span class="menu-count"></span></button>
   <details class="fold" data-section="sounds" open>
     <summary>Sounds</summary>
     <div class="fold-items">
@@ -638,6 +683,53 @@
   <div class="home-tiles" id="home-main"></div>
   <h2 id="home-collections-title">Your collections</h2>
   <div class="home-tiles" id="home-collections"></div>
+</section>
+  <section id="learn" hidden>
+  <div id="learn-lessons"><span class="learn-label">Lessons</span><button type="button" class="learn-lesson" data-lesson="four-floor" aria-expanded="false">1. Four on the floor</button><button type="button" class="learn-lesson" data-lesson="off-beat-bass" aria-expanded="false">2. Bass between the kicks</button><button type="button" class="learn-lesson" data-lesson="two-moods" aria-expanded="false">3. Four chords, two moods</button><button type="button" class="learn-lesson" data-lesson="question-answer" aria-expanded="false">4. Question and answer</button></div>
+  <div id="learn-lesson-text" hidden></div>
+  <div class="learn-player">
+    <div class="learn-top">
+      <button type="button" class="listen" id="learn-listen">Listen</button>
+      <button type="button" id="learn-surprise">🎲 Surprise me</button>
+      <button type="button" id="learn-previous" title="Bring back what was here before" disabled>Undo</button>
+    </div>
+    <div class="learn-options">
+      <label>Change <select id="learn-what"><option value="both">Notes and sounds</option><option value="patterns">Only the notes</option><option value="sounds">Only the sounds</option></select></label>
+      <label>Sounds from <select id="learn-from"><option value="favourites">My favourites</option><option value="all">All sounds</option></select></label>
+      <label>Tempo <input type="number" id="learn-bpm" min="30" max="500"></label>
+      <label>Key <select id="learn-key"></select></label>
+    </div>
+    <p id="learn-note" hidden></p>
+    
+      <div class="learn-row" data-row="drums">
+        <label class="learn-name"><input type="checkbox" class="learn-on"> Drums</label>
+        <select class="learn-pattern" aria-label="Drums pattern"><option value="four-floor">Four on the floor</option><option value="backbeat">Backbeat</option><option value="half-time">Half-time</option><option value="two-step">Skipping kick</option></select>
+        <span class="learn-buttons"><button type="button" class="learn-alone" data-idle="▶" data-busy="■" title="Play only this row">▶</button><button type="button" class="learn-dice" title="Surprise me, only this row">🎲</button><button type="button" class="learn-lock"></button></span>
+        <details class="learn-drum-sounds"><summary>Drum sounds</summary><div class="learn-sounds"><label class="learn-sound-label">Kick</label><select class="learn-sound" data-slot="kick" data-first-tag="now" aria-label="Drums: Kick"></select><button class="part-fav" type="button" data-slot="kick">☆</button><input type="number" class="learn-volume" data-slot="kick" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><label class="learn-sound-label">Clap or snare</label><select class="learn-sound" data-slot="clap" data-first-tag="now" aria-label="Drums: Clap or snare"></select><button class="part-fav" type="button" data-slot="clap">☆</button><input type="number" class="learn-volume" data-slot="clap" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><label class="learn-sound-label">Hats</label><select class="learn-sound" data-slot="hats" data-first-tag="now" aria-label="Drums: Hats"></select><button class="part-fav" type="button" data-slot="hats">☆</button><input type="number" class="learn-volume" data-slot="hats" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div></details>
+      </div>
+      <div class="learn-row" data-row="bass">
+        <label class="learn-name"><input type="checkbox" class="learn-on"> Bass</label>
+        <select class="learn-pattern" aria-label="Bass pattern"><option value="off-beat">Between the kicks</option><option value="on-beat">On the beat</option><option value="rolling">Rolling</option><option value="held">Long notes</option></select>
+        <span class="learn-buttons"><button type="button" class="learn-alone" data-idle="▶" data-busy="■" title="Play only this row">▶</button><button type="button" class="learn-dice" title="Surprise me, only this row">🎲</button><button type="button" class="learn-lock"></button></span>
+        <div class="learn-sounds"><label class="learn-sound-label">Sound</label><select class="learn-sound" data-slot="bass" data-first-tag="now" aria-label="Bass: Sound"></select><button class="part-fav" type="button" data-slot="bass">☆</button><input type="number" class="learn-volume" data-slot="bass" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div>
+      </div>
+      <div class="learn-row" data-row="chords">
+        <label class="learn-name"><input type="checkbox" class="learn-on"> Chords</label>
+        <select class="learn-pattern" aria-label="Chords pattern"><option value="bright">Bright</option><option value="bittersweet">Bittersweet</option><option value="hopeful">Hopeful</option><option value="dreamy">Dreamy</option></select>
+        <span class="learn-buttons"><button type="button" class="learn-alone" data-idle="▶" data-busy="■" title="Play only this row">▶</button><button type="button" class="learn-dice" title="Surprise me, only this row">🎲</button><button type="button" class="learn-lock"></button></span>
+        <div class="learn-sounds"><label class="learn-sound-label">Sound</label><select class="learn-sound" data-slot="chords" data-first-tag="now" aria-label="Chords: Sound"></select><button class="part-fav" type="button" data-slot="chords">☆</button><input type="number" class="learn-volume" data-slot="chords" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div>
+      </div>
+      <div class="learn-row" data-row="melody">
+        <label class="learn-name"><input type="checkbox" class="learn-on"> Melody</label>
+        <select class="learn-pattern" aria-label="Melody pattern"><option value="question-answer">Question and answer</option><option value="question-only">Question, no answer</option><option value="repeat-change">Repeat, then change</option><option value="arpeggio">Broken chords</option><option value="long">Slow and long</option></select>
+        <span class="learn-buttons"><button type="button" class="learn-alone" data-idle="▶" data-busy="■" title="Play only this row">▶</button><button type="button" class="learn-dice" title="Surprise me, only this row">🎲</button><button type="button" class="learn-lock"></button></span>
+        <div class="learn-sounds"><label class="learn-sound-label">Sound</label><select class="learn-sound" data-slot="melody" data-first-tag="now" aria-label="Melody: Sound"></select><button class="part-fav" type="button" data-slot="melody">☆</button><input type="number" class="learn-volume" data-slot="melody" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div>
+      </div>
+    <div class="learn-top"><button type="button" id="learn-add" disabled>Add to song</button><button type="button" id="learn-open">Open</button><button type="button" id="learn-editor" class="to-editor" title="Open this in the editor beside the gallery">In editor</button></div>
+    <p id="learn-error" hidden></p>
+  </div>
+  <h2>Why this works</h2>
+  <dl id="learn-why"></dl>
 </section>
   <div class="song-box">
     <label>Your song <input type="text" id="song-link" placeholder="https://ultraabox.github.io/#..." spellcheck="false"></label>
@@ -18033,6 +18125,9 @@
       change the tempo or key, then Listen, Open or Add to song.
       With a song in Your song, <b>Bars</b> says where in your song the beat plays. Adding a beat again reuses the channels of sounds already in the song, so it adds no extra channels.
       <b>⧉</b> on a part copies it; every other beat then shows <b>Paste</b>, to mix that part into it (<b>✕</b> takes a pasted part out again). <b>In editor</b> opens the beat in the editor beside the gallery.</li>
+    <li><b>Learn</b> (at the top of the menu) plays four rows together: drums, bass, chords and a melody. <b>Surprise me</b> picks new notes and sounds; <b>🔓</b> locks a row you like so it stays,
+      <b>🎲</b> changes only that row, and <b>Undo</b> brings back what was there. <b>Change</b> limits it to only the notes or only the sounds; <b>Sounds from</b> switches between your favourites and all sounds.
+      A lesson at the top sets up the player and lets you compare two versions. <b>Add to song</b> works as on Beats.</li>
     <li>Under <b>Your song</b> is a list of its channels: <b>▶</b> plays one channel alone, <b>✕</b> takes it out of the song (Undo, or Ctrl+Z in the editor, brings it back).</li>
     <li><b>Share</b> on a beat, or on a collection (open it from the menu), copies a link. A friend who opens it gets the beat set up the same way, or can add the collection to theirs.</li>
     <li><b>Tracks</b>: whole songs to listen to here, grouped by genre in All tracks; the genres under All tracks in the menu show only that genre. <b>☆</b> saves a track to Saved tracks; click the bar under it to jump to that point.
@@ -20186,7 +20281,7 @@ const homeClient = function homeClient({ go, randomSound }) {
         show(visible) { section.hidden = !visible; },
         // Each target is { kind, name, label, count }; collections are the targets of kind "song".
         render(targets) {
-            const tileFor = t => tile(t.count, t.label, t.kind === "favourites" || t.kind === "new" ? "gold" : "", () => go({ kind: t.kind, ...(t.name ? { name: t.name } : {}) }));
+            const tileFor = t => tile(t.kind === "learn" ? "♪" : t.count, t.label, t.kind === "favourites" || t.kind === "new" ? "gold" : "", () => go({ kind: t.kind, ...(t.name ? { name: t.name } : {}) }));
             main.replaceChildren(...targets.filter(t => t.kind !== "song").map(tileFor), tile("🎲", "Random sound", "random", randomSound));
             const own = targets.filter(t => t.kind === "song");
             collections.replaceChildren(...own.map(tileFor));
@@ -20194,8 +20289,422 @@ const homeClient = function homeClient({ go, randomSound }) {
         },
     };
 };
+const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, isDeletedSound, songBox, songEditor, state, save, play, stop, isPlaying, siteUrl }) {
+    const { library, chordRhythms, scales, harmonyTables, lessons, slotSounds, dbPerVolumeStep, rowTitles } = {"library":{"drums":[{"id":"four-floor","name":"Four on the floor","bpm":[120,130],"basslines":["off-beat","rolling","held"],"why":"A kick on every beat, like steady footsteps, so it is easy to dance to. House, techno and disco are built on it.","kick":[[0,100],[1,100],[2,100],[3,100]],"clap":[[1,100],[3,100]],"hats":[[0.25,35],[0.5,100],[0.75,35],[1.25,35],[1.5,100],[1.75,35],[2.25,35],[2.5,100],[2.75,35],[3.25,35],[3.5,100],[3.75,35]]},{"id":"backbeat","name":"Backbeat","bpm":[100,116],"basslines":["on-beat","held"],"why":"Kick on beats 1 and 3, clap on 2 and 4. The two answer each other. Most pop and rock drums start from this.","kick":[[0,100],[2,100]],"clap":[[1,100],[3,100]],"hats":[[0,90],[0.5,50],[1,90],[1.5,50],[2,90],[2.5,50],[3,90],[3.5,50]]},{"id":"half-time","name":"Half-time","bpm":[136,146],"basslines":["held","on-beat"],"why":"The clap lands only once per bar, on beat 3. That makes the music feel half as fast while the hats keep running. Trap and dubstep use it.","kick":[[0,100],[2.5,100]],"clap":[[2,100]],"hats":[[0,90],[0.5,50],[1,90],[1.5,50],[2,90],[2.5,50],[3,90],[3.5,50]],"lastBar":{"hats":[[0,90],[0.5,50],[1,90],[1.5,50],[2,90],[2.5,50],[3,55],[3.25,65],[3.5,80],[3.75,95]]}},{"id":"two-step","name":"Skipping kick","bpm":[126,134],"basslines":["off-beat","held"],"why":"The second kick comes half a beat later than you expect. That small surprise makes it bounce. UK garage and drum & bass use it.","kick":[[0,100],[2.5,100]],"clap":[[1,100],[3,100]],"hats":[[0.5,100],[1.25,45],[1.5,100],[2.5,100],[3.25,45],[3.5,100],[3.75,60]]}],"bass":[{"id":"off-beat","name":"Between the kicks","why":"With a kick on every beat, the bass plays in the gaps. The two low sounds take turns, so both stay clear. A house classic.","notes":[["root",0.5,0.5,100],["root",1.5,0.5,100],["root",2.5,0.5,100],["root",3.5,0.5,100]]},{"id":"on-beat","name":"On the beat","why":"One bass note on each beat. It feels solid and simple, but where a kick lands on the same beat the two compete.","notes":[["root",0,0.5,100],["root",1,0.5,100],["root",2,0.5,100],["root",3,0.5,100]]},{"id":"rolling","name":"Rolling","busy":true,"why":"Three short notes follow every beat, so the bass never stops moving. Techno and trance use it to push the track forward.","notes":[["octave",0.25,0.25,60],["root",0.5,0.25,100],["octave",0.75,0.25,60],["octave",1.25,0.25,60],["root",1.5,0.25,100],["octave",1.75,0.25,60],["octave",2.25,0.25,60],["root",2.5,0.25,100],["octave",2.75,0.25,60],["octave",3.25,0.25,60],["root",3.5,0.25,100],["octave",3.75,0.25,60]]},{"id":"held","name":"Long notes","why":"The bass holds on and leaves space for the drums. The higher note at the end of each bar leads into the next one.","notes":[["root",0,2.5,100],["root",2.5,0.5,80],["fifth",3,1,90]]}],"chords":[{"id":"bright","name":"Bright","numerals":["I","V","vi","IV"],"scale":"major","why":"The pop progression: bright major chords with one minor chord for depth."},{"id":"bittersweet","name":"Bittersweet","numerals":["vi","IV","I","V"],"scale":"major","why":"The same chords as the bright pop progression, but starting on the minor chord. Starting minor makes the whole loop sound bittersweet."},{"id":"hopeful","name":"Hopeful","numerals":["i","VI","III","VII"],"scale":"minor","why":"The classic progressive house and trance progression. It starts minor, then three major chords climb away from it, so it feels emotional and hopeful at the same time."},{"id":"dreamy","name":"Dreamy","numerals":["Imaj7","IVmaj7","Imaj7","IVmaj7"],"scale":"major","why":"Major 7th chords add a fourth note just below the octave. That note blurs the chord softly, so it floats instead of sounding plainly happy."}],"melody":[{"id":"question-answer","name":"Question and answer","why":"The first two bars end high, like a question. The next two start the same but come down at the end, like an answer.","bars":[[[2,0,0.5],[3,0.5,0.5],[4,1,1],[4,2.5,0.5],[5,3,0.5],[4,3.5,0.5]],[[4,0,1],[5,1.5,0.5],[7,2,1.5]],[[2,0,0.5],[3,0.5,0.5],[4,1,1],[4,2.5,0.5],[5,3,0.5],[4,3.5,0.5]],[[4,0,1],[3,1.5,0.5],[2,2,0.5],[0,2.5,1.5]]]},{"id":"question-only","name":"Question, no answer","roll":false,"why":"Both halves end high, so the tune keeps asking and never settles.","bars":[[[2,0,0.5],[3,0.5,0.5],[4,1,1],[4,2.5,0.5],[5,3,0.5],[4,3.5,0.5]],[[4,0,1],[5,1.5,0.5],[7,2,1.5]],[[2,0,0.5],[3,0.5,0.5],[4,1,1],[4,2.5,0.5],[5,3,0.5],[4,3.5,0.5]],[[4,0,1],[5,1.5,0.5],[7,2,1.5]]]},{"id":"repeat-change","name":"Repeat, then change","why":"One short idea plays three times, so you learn it. The fourth time it climbs higher, so it doesn't get boring.","bars":[[[0,0,0.75],[2,0.75,0.75],[4,1.5,1],[4,3,0.5],[3,3.5,0.5]],[[0,0,0.75],[2,0.75,0.75],[4,1.5,1],[4,3,0.5],[3,3.5,0.5]],[[0,0,0.75],[2,0.75,0.75],[4,1.5,1],[4,3,0.5],[3,3.5,0.5]],[[4,0,0.75],[5,0.75,0.75],[7,1.5,1],[4,3,1]]]},{"id":"arpeggio","name":"Broken chords","busy":true,"why":"The notes of each chord, one after another instead of together (an arpeggio). It always fits, as it uses only the chord's own notes. Common in trance and synthwave.","chordSteps":[0,1,2,3,2,1,2,1]},{"id":"long","name":"Slow and long","why":"Few, long notes. The chords change underneath, so the same tune keeps getting a new colour.","bars":[[[4,0,3],[3,3,1]],[[2,0,4]],[[4,0,3],[5,3,1]],[[7,0,2],[4,2,2]]]}]},"chordRhythms":{"held":[[0,4]],"repeated":[[0,1],[1.5,1],[3,1]]},"scales":{"minor":[0,2,3,5,7,8,10],"major":[0,2,4,5,7,9,11],"dorian":[0,2,3,5,7,9,10]},"harmonyTables":{"qualities":{"maj":{"suffix":"","intervals":[0,4,7]},"min":{"suffix":"m","intervals":[0,3,7]},"maj7":{"suffix":"maj7","intervals":[0,4,7,11]},"min7":{"suffix":"m7","intervals":[0,3,7,10]},"sus2":{"suffix":"sus2","intervals":[0,2,7]}},"numerals":{"i":[0,"min"],"i7":[0,"min7"],"I":[0,"maj"],"Imaj7":[0,"maj7"],"Isus2":[0,"sus2"],"bII":[1,"maj"],"ii":[2,"min"],"ii7":[2,"min7"],"III":[3,"maj"],"iii":[4,"min"],"iv":[5,"min"],"IV":[5,"maj"],"IVmaj7":[5,"maj7"],"v":[7,"min"],"V":[7,"maj"],"VI":[8,"maj"],"VImaj7":[8,"maj7"],"vi":[9,"min"],"vi7":[9,"min7"],"VII":[10,"maj"]}},"lessons":[{"id":"four-floor","name":"Four on the floor","rows":["drums"],"bpm":124,"patterns":{},"text":"The deep thump is the kick. In house, techno and disco it plays on every beat: 1, 2, 3, 4. Nothing is hidden, so your body knows when the next one comes.","listen":"Tap your foot along. Then switch to the other version: does your foot still know where to go, and which one makes you want to move more?","options":[{"name":"Kick on every beat","patterns":{"drums":"four-floor"}},{"name":"Kick on beats 1 and 3","patterns":{"drums":"backbeat"}}]},{"id":"off-beat-bass","name":"Bass between the kicks","rows":["drums","bass"],"bpm":124,"patterns":{"drums":"four-floor","chords":"hopeful"},"text":"Kick and bass are both low sounds. When they play together they blur into one. House music often puts the bass exactly halfway between the kicks, so they take turns.","listen":"Listen for a \"boom-bah, boom-bah\" bounce. On the beat, the bounce is gone and the kick is harder to hear.","options":[{"name":"Between the kicks","patterns":{"bass":"off-beat"}},{"name":"On the kicks","patterns":{"bass":"on-beat"}}]},{"id":"two-moods","name":"Four chords, two moods","rows":["drums","bass","chords"],"bpm":122,"patterns":{"drums":"four-floor","bass":"off-beat"},"text":"A chord is a few notes played together. Major chords sound bright, minor chords sound darker. Both versions use the same four chords in the same circle; only the starting point differs. The first chord sets the mood. Lots of pop and dance music uses these four.","listen":"Give each version a few rounds. Which one sounds sunny, and which one a little sad?","options":[{"name":"Start on a major chord","patterns":{"chords":"bright"}},{"name":"Start on a minor chord","patterns":{"chords":"bittersweet"}}]},{"id":"question-answer","name":"Question and answer","rows":["drums","chords","melody"],"bpm":120,"patterns":{"drums":"four-floor","chords":"bright"},"text":"Many tunes work like talking. The first half ends high, as if it asks something. The second half starts almost the same way but ends low, as if it answers. Starting the same makes it easy to remember.","listen":"Listen to the last note of each half. Without the answer, does the tune feel finished?","options":[{"name":"Question and answer","patterns":{"melody":"question-answer"}},{"name":"Question only","patterns":{"melody":"question-only"}}]}],"slotSounds":{"kick":{"measured":"beat","level":{"Kicks":-24.4}},"clap":{"measured":"beat","level":{"Claps":-20.3,"Snares":-19.7}},"hats":{"measured":"beat","level":{"Hats":-26.2}},"bass":{"measured":"melody","level":{"Bass":-21.9}},"chords":{"measured":"chord","level":{"Pads":-28.5,"Chords and stabs":-28.5,"Keys":-28.5}},"melody":{"measured":"melody","level":{"Leads":-22.7,"Plucks and bells":-22.7,"Keys":-22.7}}},"dbPerVolumeStep":0.8597416676163304,"rowTitles":{"drums":"Drums","bass":"Bass","chords":"Chords","melody":"Melody"}};
+    const harmony = (function harmonyTools({ qualities, numerals }) {
+    function chordFromNumeral(numeral, rootPc) {
+        const [offset, quality] = numerals[numeral];
+        const root = (rootPc + offset) % 12;
+        return { numeral, root, quality, pitchClasses: qualities[quality].intervals.map(i => (root + i) % 12) };
+    }
+
+    // Picks the inversion of each chord that moves least from the previous one, so the chords flow smoothly.
+    function voiceChords(chords) {
+        let previous = null;
+        return chords.map(chord => {
+            const candidates = [];
+            for (let low = 53; low <= 64; low++) {
+                if (!chord.pitchClasses.includes(low % 12)) continue;
+                const voicing = [low];
+                while (voicing.length < chord.pitchClasses.length) {
+                    let next = voicing[voicing.length - 1] + 1;
+                    while (!chord.pitchClasses.includes(next % 12) || voicing.some(v => v % 12 === next % 12)) next++;
+                    voicing.push(next);
+                }
+                candidates.push(voicing);
+            }
+            const target = previous ?? [60, 64, 67];
+            const distance = v => v.reduce((sum, note, i) => sum + Math.abs(note - (target[i] ?? target[target.length - 1])), 0);
+            previous = candidates.sort((a, b) => distance(a) - distance(b))[0];
+            return previous;
+        });
+    }
+
+    // Scale notes for one chord: notes the chord changes (like the raised note in a borrowed V chord) replace their neighbours.
+    function notesForChord(scalePcs, chord) {
+        let pcs = [...scalePcs];
+        for (const pc of chord.pitchClasses) {
+            if (pcs.includes(pc)) continue;
+            pcs = pcs.filter(s => Math.abs(s - pc) !== 1 && Math.abs(s - pc) !== 11);
+            pcs.push(pc);
+        }
+        return pcs;
+    }
+
+    return { chordFromNumeral, voiceChords, notesForChord };
+})(harmonyTables);
+    const patternNotes = (function patternNotesTools({ library, chordRhythms, scales, harmony }) {
+    const slotsOf = { drums: ["kick", "clap", "hats"], bass: ["bass"], chords: ["chords"], melody: ["melody"] };
+    const rowNames = Object.keys(slotsOf);
+    const allBars = [0, 1, 2, 3];
+    const patternOf = (setup, row) => {
+        const pattern = library[row].find(p => p.id === setup.rows[row].pattern);
+        if (!pattern) throw new Error(`Unknown ${row} pattern "${setup.rows[row].pattern}"`);
+        return pattern;
+    };
+
+    function chordsOf(setup, homePitchClass) {
+        return patternOf(setup, "chords").numerals.map(n => harmony.chordFromNumeral(n, homePitchClass));
+    }
+
+    function drumNotes(groove, slot) {
+        return allBars.flatMap(bar => (bar === 3 && groove.lastBar?.[slot] || groove[slot]).map(([time, volume]) =>
+            ({ pitches: [0], start: bar * 4 + time, length: slot === "hats" ? 0.25 : 0.5, volume })));
+    }
+
+    function bassNotes(line, chords) {
+        return allBars.flatMap(bar => {
+            const root = chords[bar].root + (chords[bar].root < 4 ? 36 : 24);
+            const pitch = { root, fifth: root + 7, octave: root + 12 };
+            return line.notes.map(([note, time, length, volume]) => ({ pitches: [pitch[note]], start: bar * 4 + time, length, volume }));
+        });
+    }
+
+    function chordNotes(rhythm, chords) {
+        return harmony.voiceChords(chords).flatMap((pitches, bar) => rhythm.map(([time, length]) => ({ pitches, start: bar * 4 + time, length, volume: 100 })));
+    }
+
+    // The note nearest to a pitch among the given pitch classes; of two equally near, the lower.
+    function nearest(pitch, pitchClasses) {
+        for (let distance = 0; distance < 12; distance++) {
+            for (const candidate of [pitch - distance, pitch + distance]) if (pitchClasses.includes((candidate % 12 + 12) % 12)) return candidate;
+        }
+        throw new Error("No notes to choose from");
+    }
+
+    function melodyNotes(melody, chords, scale, homePitchClass) {
+        const home = 72 + homePitchClass;
+        const scaleClasses = scale.map(step => (step + homePitchClass) % 12);
+        return allBars.flatMap(bar => {
+            const chord = chords[bar];
+            if (melody.chordSteps) {
+                const lowest = nearest(home, [chord.root]);
+                const tones = [...chord.pitchClasses.map(pc => lowest + (pc - chord.root + 12) % 12), lowest + 12];
+                const length = 4 / melody.chordSteps.length;
+                return melody.chordSteps.map((step, i) => ({ pitches: [tones[step]], start: bar * 4 + i * length, length, volume: i % 2 === 0 ? 100 : 75 }));
+            }
+            return melody.bars[bar].map(([height, time, length]) => {
+                const written = home + scale[height % 7] + 12 * Math.floor(height / 7);
+                const onChord = time % 2 === 0 || length >= 1;
+                return { pitches: [nearest(written, onChord ? chord.pitchClasses : harmony.notesForChord(scaleClasses, chord))], start: bar * 4 + time, length, volume: onChord ? 100 : 80 };
+            });
+        });
+    }
+
+    // The setup as { beat, parts } for beatSong and addBeatToSong. homePitchClass: 0-11, the key's note.
+    // soundOf(id): { instrument, pitch, name, drum, role }. only: a row to play that row alone, switched on or not.
+    function beatOf(setup, homePitchClass, soundOf, only = null) {
+        const chords = chordsOf(setup, homePitchClass);
+        const notesOf = {
+            drums: slot => drumNotes(patternOf(setup, "drums"), slot),
+            bass: () => bassNotes(patternOf(setup, "bass"), chords),
+            chords: (slot, sound) => chordNotes(sound.role === "Pads" ? chordRhythms.held : chordRhythms.repeated, chords),
+            melody: () => melodyNotes(patternOf(setup, "melody"), chords, scales[patternOf(setup, "chords").scale], homePitchClass),
+        };
+        const beat = { name: "Learn", bpm: setup.bpm, key: setup.key, bars: 4, parts: [] };
+        const parts = rowNames.filter(row => only === null ? setup.rows[row].on : row === only).flatMap(row => slotsOf[row].map(slot => {
+            const { id, volume } = setup.sounds[slot];
+            const sound = soundOf(id);
+            const part = { name: sound.name, drum: sound.drum, followsKey: row !== "drums", volume: 0, notes: notesOf[row](slot, sound) };
+            return { part, sound, volume };
+        }));
+        if (parts.length === 0) throw new Error("Switch on at least one row");
+        return { beat, parts };
+    }
+
+    // A new setup with random patterns and/or sounds in the rows that are not locked (only: just that row, locked or not).
+    // what: "patterns", "sounds" or "both". pickSound(slot, currentId) gives a sound id with its volume. random() is 0-1.
+    function roll(setup, { what, only = null, pickSound, random }) {
+        const rolls = row => only === null ? !setup.rows[row].locked : row === only;
+        const next = structuredClone(setup);
+        if (what !== "sounds") {
+            const isBusy = row => patternOf(next, row).busy === true;
+            const fits = {
+                drums: g => rolls("bass") || g.basslines.includes(setup.rows.bass.pattern),
+                bass: b => patternOf(next, "drums").basslines.includes(b.id) && !(b.busy && !rolls("melody") && isBusy("melody")),
+                chords: () => true,
+                melody: m => !(m.busy && isBusy("bass")),
+            };
+            for (const row of rowNames.filter(rolls)) {
+                const rollable = library[row].filter(p => p.roll !== false);
+                const fitting = rollable.filter(fits[row]);
+                const others = (fitting.length > 0 ? fitting : rollable).filter(p => p.id !== setup.rows[row].pattern);
+                const from = others.length > 0 ? others : fitting;
+                next.rows[row].pattern = from[Math.floor(random() * from.length)].id;
+                if (row !== "drums") continue;
+                const [low, high] = patternOf(next, "drums").bpm;
+                next.bpm = low + Math.floor(random() * (high - low + 1));
+            }
+        }
+        if (what !== "patterns") for (const row of rowNames.filter(rolls)) for (const slot of slotsOf[row]) next.sounds[slot] = pickSound(slot, setup.sounds[slot]?.id ?? null);
+        return next;
+    }
+
+    return { slotsOf, rowNames, patternOf, beatOf, roll };
+})({ library, chordRhythms, scales, harmony });
+    const balancedVolume = (function balancedVolume({ measured, level }, dbPerVolumeStep, card) {
+    if (typeof card.levels[measured] !== "number") return null;
+    return Math.round(card.volume + ((level[card.role] ?? Object.values(level)[0]) - card.levels[measured]) / dbPerVolumeStep);
+});
+    const { slotsOf, rowNames } = patternNotes;
+    const storageKey = "ultrabox-gallery-learn";
+    const section = document.getElementById("learn");
+    const byId = id => document.getElementById(id);
+    const listen = byId("learn-listen");
+    const rowElement = row => section.querySelector(`.learn-row[data-row=${row}]`);
+    const slotField = (className, slot) => section.querySelector(`.${className}[data-slot=${slot}]`);
+    const cardOf = id => cards.find(c => c.dataset.id === id);
+    const keys = beepbox.Config.keys;
+    byId("learn-key").append(...keys.map(k => new Option(k.name, k.name)));
+
+    // setup is null until the page is first opened (see pattern-notes.mjs for its shape). previous: the setups Undo goes back to.
+    let setup = null;
+    let lesson = null;
+    let previous = [];
+
+    const soundInfo = id => { const { name, role, drum } = cardOf(id).dataset; return { ...soundOf(id), name, role, drum: drum === "true" }; };
+
+    // The sound's balanced slider position, or null when it is silent or stays far too quiet with the slider at the top.
+    function volumeFor(slot, id) {
+        const { role, levels } = cardOf(id).dataset;
+        const volume = balancedVolume(slotSounds[slot], dbPerVolumeStep, { role, levels: JSON.parse(levels), volume: soundOf(id).instrument.volume });
+        return volume === null || volume > 28 ? null : Math.max(-24, Math.min(25, volume));
+    }
+    const withVolume = (slot, id) => ({ id, volume: volumeFor(slot, id) ?? soundOf(id).instrument.volume });
+
+    const isDrumSlot = slot => slotsOf.drums.includes(slot);
+    const slotCards = slot => cards.filter(c => c.dataset.role in slotSounds[slot].level && !isDeletedSound(c.dataset.id) && (isDrumSlot(slot) || c.dataset.drum === "false"));
+    // Slow starters are silent under short notes, so only chords may have them.
+    const usable = (slot, card) => volumeFor(slot, card.dataset.id) !== null && (slot === "chords" || (soundOf(card.dataset.id).instrument.fadeInSeconds ?? 0) <= 0.1);
+    const isFavourite = card => state.favourites.includes(card.dataset.id);
+
+    // A random usable sound: a favourite when those are asked for and there is one, and another than now if possible.
+    function pickSound(slot, currentId) {
+        const all = slotCards(slot);
+        const pools = byId("learn-from").value === "favourites" ? [all.filter(isFavourite), all] : [all];
+        for (const pool of pools) {
+            const others = pool.filter(c => c.dataset.id !== currentId);
+            while (others.length > 0) {
+                const [card] = others.splice(Math.floor(Math.random() * others.length), 1);
+                if (usable(slot, card)) return withVolume(slot, card.dataset.id);
+            }
+            if (pool.some(c => c.dataset.id === currentId)) return withVolume(slot, currentId);
+        }
+        throw new Error(`There is no sound left for: ${slot}`);
+    }
+
+    const newSetup = () => patternNotes.roll({
+        bpm: 124, key: "C",
+        rows: Object.fromEntries(rowNames.map(row => [row, { on: true, locked: false, pattern: library[row][0].id }])), sounds: {},
+    }, { what: "both", pickSound, random: Math.random });
+
+    // The stored setup, or null when it names a pattern or sound the gallery no longer has.
+    function storedSetup(stored) {
+        if (!stored?.setup) return null;
+        const known = rowNames.every(row => library[row].some(p => p.id === stored.setup.rows[row]?.pattern) && slotsOf[row].every(slot => cardOf(stored.setup.sounds[slot]?.id)));
+        return known ? stored.setup : null;
+    }
+    const store = () => localStorage.setItem(storageKey, JSON.stringify({ setup, what: byId("learn-what").value, from: byId("learn-from").value, lesson: lesson?.id ?? null }));
+
+    function start() {
+        const stored = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+        byId("learn-what").value = stored?.what ?? "both";
+        byId("learn-from").value = stored?.from ?? "favourites";
+        setup = storedSetup(stored);
+        if (setup) lesson = lessons.find(l => l.id === stored.lesson) ?? null;
+        else setup = newSetup();
+    }
+
+    function attempt(action) {
+        const error = byId("learn-error");
+        error.hidden = true;
+        try {
+            action();
+        } catch (e) {
+            error.textContent = e.message;
+            error.hidden = false;
+        }
+    }
+
+    function beatNow(only = null) {
+        const homePitchClass = keys.find(k => k.name === setup.key).basePitch % 12;
+        const { beat, parts } = patternNotes.beatOf(setup, homePitchClass, soundInfo, only);
+        return { beat, choice: { parts, bpm: setup.bpm, key: setup.key, ...songBox.bars() } };
+    }
+    function songText(only = null) {
+        const { beat, choice } = beatNow(only);
+        return tools.beatSong(beat, choice);
+    }
+
+    const element = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text != null) e.textContent = text; return e; };
+
+    function showLesson() {
+        for (const button of section.querySelectorAll(".learn-lesson")) {
+            button.classList.toggle("open", button.dataset.lesson === lesson?.id);
+            button.setAttribute("aria-expanded", String(button.dataset.lesson === lesson?.id));
+        }
+        const box = byId("learn-lesson-text");
+        box.hidden = lesson === null;
+        if (lesson === null) return;
+        const compare = element("div", "learn-compare");
+        for (const option of lesson.options) {
+            const chosen = Object.entries(option.patterns).every(([row, pattern]) => setup.rows[row].pattern === pattern);
+            const button = element("button", chosen ? "chosen" : "", option.name);
+            button.type = "button";
+            button.setAttribute("aria-pressed", String(chosen));
+            button.addEventListener("click", () => {
+                change(next => { for (const [row, pattern] of Object.entries(option.patterns)) next.rows[row].pattern = pattern; });
+                if (!isPlaying(listen)) attempt(() => play(listen, songText()));
+            });
+            compare.append(button);
+        }
+        const tip = element("p");
+        tip.append(element("b", null, "Try this: "), lesson.listen);
+        box.replaceChildren(element("p", null, lesson.text), tip, compare);
+    }
+
+    function showWhy() {
+        const explained = rowNames.filter(row => setup.rows[row].on).flatMap(row => {
+            const pattern = patternNotes.patternOf(setup, row);
+            const about = row === "chords" ? `${pattern.why} (Chords are notes played together: major ones sound bright, minor ones darker.)` : pattern.why;
+            return [element("dt", null, `${rowTitles[row]}: ${pattern.name}`), element("dd", null, about)];
+        });
+        byId("learn-why").replaceChildren(...explained);
+    }
+
+    function showNote() {
+        const missing = byId("learn-from").value === "favourites" ? Object.keys(slotSounds).filter(slot => !slotCards(slot).some(isFavourite)) : [];
+        const names = { kick: "kicks", clap: "claps or snares", hats: "hats", bass: "basses", chords: "chord sounds", melody: "melody sounds" };
+        byId("learn-note").hidden = missing.length === 0;
+        byId("learn-note").textContent = missing.length === 0 ? "" : `No favourites yet for ${missing.map(slot => names[slot]).join(", ")}, so those come from all sounds.`;
+    }
+
+    function show() {
+        byId("learn-bpm").value = setup.bpm;
+        byId("learn-key").value = setup.key;
+        byId("learn-previous").disabled = previous.length === 0;
+        for (const row of rowNames) {
+            const { on, locked, pattern } = setup.rows[row];
+            const box = rowElement(row);
+            box.classList.toggle("off", !on);
+            box.querySelector(".learn-on").checked = on;
+            box.querySelector(".learn-pattern").value = pattern;
+            const lock = box.querySelector(".learn-lock");
+            lock.textContent = locked ? "🔒" : "🔓";
+            lock.classList.toggle("on", locked);
+            lock.setAttribute("aria-pressed", String(locked));
+            lock.title = locked ? "Locked: Surprise me leaves this row alone" : "Lock this row, so Surprise me leaves it alone";
+            for (const slot of slotsOf[row]) {
+                const { id, volume } = setup.sounds[slot];
+                const { name, group, role, drum } = cardOf(id).dataset;
+                const select = slotField("learn-sound", slot);
+                select.replaceChildren(...soundOptions({ name, group, role, drum: drum === "true", sound: id }));
+                select.value = id;
+                slotField("learn-volume", slot).value = volume;
+                const star = slotField("part-fav", slot);
+                const starred = state.favourites.includes(id);
+                star.classList.toggle("on", starred);
+                star.textContent = starred ? "★" : "☆";
+                star.title = starred ? "Remove this sound from your favourites" : "Add this sound to your favourites";
+            }
+        }
+        showLesson();
+        showWhy();
+        showNote();
+    }
+
+    // Changes a copy of the setup; what plays goes on with the change. canUndo: Undo brings the setup from before back.
+    function change(edit, canUndo = false) {
+        const before = setup;
+        const next = structuredClone(setup);
+        setup = edit(next) ?? next;
+        if (canUndo) previous = [...previous, before].slice(-50);
+        store();
+        show();
+        const alone = rowNames.find(row => isPlaying(rowElement(row).querySelector(".learn-alone")));
+        if (isPlaying(listen)) attempt(() => play(listen, songText()));
+        else if (alone) attempt(() => play(rowElement(alone).querySelector(".learn-alone"), songText(alone)));
+    }
+
+    function roll(only = null) {
+        attempt(() => {
+            change(next => {
+                const rolled = patternNotes.roll(next, { what: byId("learn-what").value, only, pickSound, random: Math.random });
+                if (only !== null) rolled.rows[only].on = true;
+                return rolled;
+            }, true);
+            const alone = only !== null && isPlaying(rowElement(only).querySelector(".learn-alone"));
+            if (!isPlaying(listen) && !alone) play(listen, songText());
+        });
+    }
+
+    function openLesson(id) {
+        if (lesson?.id === id) { lesson = null; store(); show(); return; }
+        lesson = lessons.find(l => l.id === id);
+        change(next => {
+            next.bpm = lesson.bpm;
+            for (const row of rowNames) Object.assign(next.rows[row], { on: lesson.rows.includes(row), locked: false });
+            for (const [row, pattern] of Object.entries({ ...lesson.patterns, ...lesson.options[0].patterns })) next.rows[row].pattern = pattern;
+        }, true);
+    }
+
+    listen.addEventListener("click", () => attempt(() => isPlaying(listen) ? stop() : play(listen, songText())));
+    byId("learn-surprise").addEventListener("click", () => roll());
+    byId("learn-previous").addEventListener("click", () => {
+        const back = previous.at(-1);
+        previous = previous.slice(0, -1);
+        change(() => back);
+    });
+    byId("learn-what").addEventListener("change", store);
+    byId("learn-from").addEventListener("change", () => { store(); showNote(); });
+    byId("learn-bpm").addEventListener("change", event => change(next => { next.bpm = Math.max(30, Math.min(500, Math.round(Number(event.target.value)) || setup.bpm)); }));
+    byId("learn-key").addEventListener("change", event => change(next => { next.key = event.target.value; }));
+    for (const button of section.querySelectorAll(".learn-lesson")) button.addEventListener("click", () => openLesson(button.dataset.lesson));
+    for (const row of rowNames) {
+        const box = rowElement(row);
+        const alone = box.querySelector(".learn-alone");
+        box.querySelector(".learn-on").addEventListener("change", event => {
+            const on = event.target.checked;
+            if (rowNames.every(other => other === row ? !on : !setup.rows[other].on) && isPlaying(listen)) stop();
+            change(next => { next.rows[row].on = on; });
+        });
+        box.querySelector(".learn-pattern").addEventListener("change", event => change(next => { next.rows[row].pattern = event.target.value; }));
+        box.querySelector(".learn-lock").addEventListener("click", () => {
+            setup.rows[row].locked = !setup.rows[row].locked;
+            store();
+            show();
+        });
+        box.querySelector(".learn-dice").addEventListener("click", () => roll(row));
+        alone.addEventListener("click", () => attempt(() => isPlaying(alone) ? stop() : play(alone, songText(row))));
+        for (const slot of slotsOf[row]) {
+            slotField("learn-sound", slot).addEventListener("change", event => change(next => { next.sounds[slot] = withVolume(slot, event.target.value); }));
+            slotField("learn-volume", slot).addEventListener("change", event => change(next => { next.sounds[slot].volume = Math.max(-25, Math.min(25, Math.round(Number(event.target.value) || 0))); }));
+            slotField("part-fav", slot).addEventListener("click", () => {
+                const { id } = setup.sounds[slot];
+                state.favourites = state.favourites.includes(id) ? state.favourites.filter(x => x !== id) : [...state.favourites, id];
+                save();
+            });
+        }
+    }
+    byId("learn-add").addEventListener("click", event => attempt(() => {
+        const { beat, choice } = beatNow();
+        songBox.add(tools.addBeatToSong(songBox.songText(), beat, choice), "your Learn beat", event.currentTarget);
+    }));
+    byId("learn-open").addEventListener("click", () => attempt(() => window.open(`${siteUrl}#${songText()}`, "_blank")));
+    byId("learn-editor").addEventListener("click", () => attempt(() => songEditor.open(songText(), "your Learn beat")));
+
+    return {
+        show(visible) { section.hidden = !visible; },
+        // Redraws the player (favourites may have changed), making one on the first visit.
+        render() {
+            if (setup === null) start();
+            show();
+        },
+        songChanged(hasSong) { byId("learn-add").disabled = !hasSong; },
+    };
+};
 const pageAboutClient = function pageAboutClient() {
-    const { pages, names, guideUrl } = {"pages":{"home":["Start here: every part of the gallery with how much is in it, and a random sound to try.","getting-started"],"all":["Every sound in the gallery, grouped by category. Press Listen to hear one and Add to put it in your song.","finding-sounds"],"search":["Every sound, beat and track in the gallery that matches your search.","finding-sounds"],"favourites":["The sounds you starred with ☆. They are kept in this browser.","favourites-and-collections"],"recommended":["Sounds picked as a good place to start.","finding-sounds"],"new":["Sounds added since your last visit.","finding-sounds"],"similar":["Sounds whose settings are closest to this one, so they sound alike.","finding-sounds"],"deleted":["Sounds, beats, tracks and collections you deleted. Restore brings one back.","deleting-and-restoring"],"beats":["Ready-made drum and bass patterns. Switch parts on or off, swap their sounds, and add the beat to your song.","beats"],"saved-tracks":["The tracks you starred with ☆.","tracks"],"tracks":["Whole songs made from the gallery's sounds, grouped by genre. Listen to them, change them with Edit, or open them in the editor.","tracks"],"track-genre":["Every NAME track in the gallery.","tracks"],"song":["Your collection NAME: a group of sounds you picked. Rename, Delete and Share are next to the title.","favourites-and-collections"],"role":["Every sound in the NAME category.","finding-sounds"],"group":["Every sound in the NAME family of categories.","finding-sounds"],"genre":["Sounds that suit NAME.","finding-sounds"]},"names":{"role":{"Kicks":"The deep thump on the beat that drives a dance track.","Snares":"The sharp crack, usually on beats 2 and 4, that answers the kick.","Claps":"Hand-clap hits, used like a snare or layered on top of one.","Hats":"Short ticking hits that keep time between the kicks and snares.","Cymbals":"Crashes and rides: long splashy hits that mark the start of a section.","Percussion":"Extra hits such as toms, shakers and woodblocks that fill in a groove.","Bass":"The low notes under the music that you feel as much as hear.","Chords and stabs":"Several notes played at once, held as chords or as short punchy stabs.","Keys":"Piano, organ and electric piano sounds.","Leads":"Bright sounds that play the main tune on top.","Pads":"Soft, long sounds that hold chords in the background.","Plucks and bells":"Short notes that start bright and fade, for quick tunes and sparkle.","Risers":"Sounds that build up and up before a drop.","Drops and impacts":"Big hits for the moment a build-up lands.","Robots":"Talking-machine and computer sounds.","Vocals":"Voice-like sounds: oohs, aahs and shouts.","Other effects":"Swooshes, noises and other sounds that are not notes or drums."},"group":{"Drums":"Every drum sound: kicks, snares, claps, hats, cymbals and percussion.","Chords and melody":"Every sound that plays notes: bass, chords, keys, leads, pads, plucks and bells.","Effects":"Risers, drops, robots and other sounds for moments between the music.","Voices":"Every voice-like sound."},"genre":{"House":"Sounds for house: a steady four-to-the-floor beat around 120-128 bpm.","Progressive house":"Sounds for progressive house: house that builds slowly, with long pads and big melodies.","Techno":"Sounds for techno: driving, repeating and darker, around 125-140 bpm.","Hardcore":"Sounds for hardcore: very fast and hard, with distorted kicks.","Electro":"Sounds for electro: robotic, funky drum-machine grooves.","Dubstep & bass music":"Sounds for dubstep and bass music: heavy, moving basses and half-time drums.","Synthwave & retro":"Sounds for synthwave: the warm synths and drum machines of 1980s films and games.","Chill & ambient":"Sounds for chill and ambient music: soft, slow and spacious.","Funk & disco":"Sounds for funk and disco: bouncy basses, bright keys and groovy drums.","Cinematic":"Sounds for film-like music: big hits, swells and atmospheres."}},"guideUrl":"https://github.com/Sw3que/ultrabox-gallery"};
+    const { pages, names, guideUrl } = {"pages":{"home":["Start here: every part of the gallery with how much is in it, and a random sound to try.","getting-started"],"learn":["Combine drums, bass, chords and a melody by chance, hear what fits, and read why it works.","learn"],"all":["Every sound in the gallery, grouped by category. Press Listen to hear one and Add to put it in your song.","finding-sounds"],"search":["Every sound, beat and track in the gallery that matches your search.","finding-sounds"],"favourites":["The sounds you starred with ☆. They are kept in this browser.","favourites-and-collections"],"recommended":["Sounds picked as a good place to start.","finding-sounds"],"new":["Sounds added since your last visit.","finding-sounds"],"similar":["Sounds whose settings are closest to this one, so they sound alike.","finding-sounds"],"deleted":["Sounds, beats, tracks and collections you deleted. Restore brings one back.","deleting-and-restoring"],"beats":["Ready-made drum and bass patterns. Switch parts on or off, swap their sounds, and add the beat to your song.","beats"],"saved-tracks":["The tracks you starred with ☆.","tracks"],"tracks":["Whole songs made from the gallery's sounds, grouped by genre. Listen to them, change them with Edit, or open them in the editor.","tracks"],"track-genre":["Every NAME track in the gallery.","tracks"],"song":["Your collection NAME: a group of sounds you picked. Rename, Delete and Share are next to the title.","favourites-and-collections"],"role":["Every sound in the NAME category.","finding-sounds"],"group":["Every sound in the NAME family of categories.","finding-sounds"],"genre":["Sounds that suit NAME.","finding-sounds"]},"names":{"role":{"Kicks":"The deep thump on the beat that drives a dance track.","Snares":"The sharp crack, usually on beats 2 and 4, that answers the kick.","Claps":"Hand-clap hits, used like a snare or layered on top of one.","Hats":"Short ticking hits that keep time between the kicks and snares.","Cymbals":"Crashes and rides: long splashy hits that mark the start of a section.","Percussion":"Extra hits such as toms, shakers and woodblocks that fill in a groove.","Bass":"The low notes under the music that you feel as much as hear.","Chords and stabs":"Several notes played at once, held as chords or as short punchy stabs.","Keys":"Piano, organ and electric piano sounds.","Leads":"Bright sounds that play the main tune on top.","Pads":"Soft, long sounds that hold chords in the background.","Plucks and bells":"Short notes that start bright and fade, for quick tunes and sparkle.","Risers":"Sounds that build up and up before a drop.","Drops and impacts":"Big hits for the moment a build-up lands.","Robots":"Talking-machine and computer sounds.","Vocals":"Voice-like sounds: oohs, aahs and shouts.","Other effects":"Swooshes, noises and other sounds that are not notes or drums."},"group":{"Drums":"Every drum sound: kicks, snares, claps, hats, cymbals and percussion.","Chords and melody":"Every sound that plays notes: bass, chords, keys, leads, pads, plucks and bells.","Effects":"Risers, drops, robots and other sounds for moments between the music.","Voices":"Every voice-like sound."},"genre":{"House":"Sounds for house: a steady four-to-the-floor beat around 120-128 bpm.","Progressive house":"Sounds for progressive house: house that builds slowly, with long pads and big melodies.","Techno":"Sounds for techno: driving, repeating and darker, around 125-140 bpm.","Hardcore":"Sounds for hardcore: very fast and hard, with distorted kicks.","Electro":"Sounds for electro: robotic, funky drum-machine grooves.","Dubstep & bass music":"Sounds for dubstep and bass music: heavy, moving basses and half-time drums.","Synthwave & retro":"Sounds for synthwave: the warm synths and drum machines of 1980s films and games.","Chill & ambient":"Sounds for chill and ambient music: soft, slow and spacious.","Funk & disco":"Sounds for funk and disco: bouncy basses, bright keys and groovy drums.","Cinematic":"Sounds for film-like music: big hits, swells and atmospheres."}},"guideUrl":"https://github.com/Sw3que/ultrabox-gallery"};
     const text = document.getElementById("view-about-text");
     const more = document.getElementById("view-about-more");
     // view: the page's { kind, name }.
@@ -20288,7 +20797,7 @@ const searchScopeClient = function searchScopeClient({ onEverywhere, onPage }) {
         }).filter(group => group.children.length > 0);
         const known = listed.some(group => [...group.children].some(option => option.value === valueOf(page)));
         // Pages without a menu item, such as Similar to a sound.
-        const own = known || page.kind === "home" ? [] : [new Option(title, valueOf(page))];
+        const own = known || page.kind === "home" || page.kind === "learn" ? [] : [new Option(title, valueOf(page))];
         return [new Option("Everywhere", everywhereValue), ...own, ...listed];
     }
 
@@ -20556,7 +21065,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
             return s;
         };
 
-        list.append(...loose.map(o => row(o, o === select.options[0] ? "original" : "")));
+        list.append(...loose.map(o => row(o, o === select.options[0] ? select.dataset.firstTag ?? "original" : "")));
         if (favourites.length > 0) list.append(section("★ Favourites", "★ Favourites", favourites.map(([o, category]) => row(o, category)), "favourites", true));
         // A single category is opened, so its sounds are one click away.
         for (const g of groups) list.append(section(g.label, g.label, [...g.children].map(o => row(o)), "", groups.length === 1));
@@ -20661,7 +21170,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     // The list is placed against the box, so it closes when the page or a panel under it scrolls, or the window changes size.
     document.addEventListener("scroll", event => { if (open && !open.popup.contains(event.target)) close(false); }, true);
     addEventListener("resize", () => close(false));
-})("select.part-sound, select.channel-sound");
+})("select.part-sound, select.channel-sound, select.learn-sound");
 (function galleryClient(beats, siteUrl, tracks, galleryUrl) {
     const storageKey = "ultrabox-gallery-song-picks";
     const state = JSON.parse(localStorage.getItem(storageKey) ?? "null") ?? { savedAt: 0, songs: [], favourites: [] };
@@ -20687,12 +21196,14 @@ const kindHeadingsClient = function kindHeadingsClient() {
     // editorPanel is made further down; onMute only runs on a click, after the page has started.
     const settings = settingsClient({ onVolume: level => { if (synth) synth.volume = level; }, onMute: () => editorPanel.mute() });
     instantScrollClient({ enabled: settings.instantScroll });
-    // What the side menu shows: { kind: "home" | "all" | "favourites" | "beats" | "group" | "role" | "genre" | "song" | "similar", name }; for "similar", name is a sound id.
+    // What the side menu shows: { kind: "home" | "learn" | "all" | "favourites" | "beats" | "group" | "role" | "genre" | "song" | "similar", name }; for "similar", name is a sound id.
     // everywhere: true on it makes a search look through the whole gallery instead of this page.
     let view = settings.startView();
     const searchWords = () => search.value.toLowerCase().split(/\s+/).filter(Boolean);
     // What the page shows: the view, or the results of a search everywhere (kind "search").
     const shownView = () => view.everywhere && searchWords().length > 0 ? { kind: "search" } : view;
+    // Pages without cards to search or sort; typing in the search box there searches everywhere.
+    const hasNoCards = ({ kind }) => kind === "home" || kind === "learn";
     // Whether the last render showed results from everywhere.
     let resultsShown = false;
     function openView(target) {
@@ -20774,22 +21285,22 @@ const kindHeadingsClient = function kindHeadingsClient() {
         const view = shownView();
         const searchView = view.kind === "search";
         const deletedView = view.kind === "deleted";
-        const homeView = view.kind === "home";
         const counts = { sounds: 0, beats: 0, tracks: 0 };
         if (isTrackView(view) || deletedView || searchView) counts.tracks = tracksView.show(deletedView ? "deleted" : view.kind === "saved-tracks" ? "saved" : "all", words, view.kind === "track-genre" ? view.name : null);
         if (view.kind === "beats" || deletedView || searchView) counts.beats = beatsView.filter(words, deletedView, deletedView ? "normal" : sortSelect.value);
-        if (!isTrackView(view) && view.kind !== "beats" && !homeView) counts.sounds = filterSounds(words, deletedView);
+        if (!isTrackView(view) && view.kind !== "beats" && !hasNoCards(view)) counts.sounds = filterSounds(words, deletedView);
         const collections = deletedPage.show(deletedView, counts, words);
         showKindHeadings(deletedView || searchView, counts);
-        home.show(homeView);
-        sections.hidden = homeView || (deletedView || searchView ? counts.sounds === 0 : view.kind === "beats" || isTrackView(view));
+        home.show(view.kind === "home");
+        learn.show(view.kind === "learn");
+        sections.hidden = hasNoCards(view) || (deletedView || searchView ? counts.sounds === 0 : view.kind === "beats" || isTrackView(view));
         beatsPanel.hidden = deletedView || searchView ? counts.beats === 0 : view.kind !== "beats";
         tracksPanel.hidden = deletedView || searchView ? counts.tracks === 0 : !isTrackView(view);
         if (deletedView) viewCount.textContent = [counted(counts.sounds, "sound"), counted(counts.beats, "beat"), counted(counts.tracks, "track"), counted(collections, "collection")].join(", ");
         else if (searchView) showSearchCounts(counts);
         else if (isTrackView(view)) viewCount.textContent = counted(counts.tracks, "track");
         else if (view.kind === "beats") viewCount.textContent = counted(counts.beats, "beat");
-        else if (homeView) viewCount.textContent = "";
+        else if (hasNoCards(view)) viewCount.textContent = "";
         else viewCount.textContent = counted(counts.sounds, "sound");
     }
 
@@ -20825,7 +21336,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     }
 
     // The Home page's tiles mirror the side menu's main items and collections, with the counts render() just put there.
-    const homeKinds = ["all", "favourites", "new", "beats", "tracks", "saved-tracks", "song"];
+    const homeKinds = ["learn", "all", "favourites", "new", "beats", "tracks", "saved-tracks", "song"];
     const homeTargets = () => [...document.querySelectorAll("aside .menu-item")].filter(item => homeKinds.includes(item.dataset.kind) && !item.hidden)
         .map(item => ({ kind: item.dataset.kind, name: item.dataset.name, label: item.firstElementChild.textContent, count: item.querySelector(".menu-count").textContent }));
 
@@ -20836,7 +21347,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
         newItem.hidden = newCount === 0 && view.kind !== "new";
     }
 
-    const pageTitle = view => view.kind === "home" ? "Home" : view.kind === "all" ? "All sounds" : view.kind === "favourites" ? "Favourites" : view.kind === "recommended" ? "Recommended" : view.kind === "new" ? "New since your last visit" : view.kind === "beats" ? "Beats"
+    const pageTitle = view => view.kind === "home" ? "Home" : view.kind === "learn" ? "Learn" : view.kind === "all" ? "All sounds" : view.kind === "favourites" ? "Favourites" : view.kind === "recommended" ? "Recommended" : view.kind === "new" ? "New since your last visit" : view.kind === "beats" ? "Beats"
         : view.kind === "saved-tracks" ? "Saved tracks" : view.kind === "tracks" ? "All tracks" : view.kind === "track-genre" ? `${view.name} tracks` : view.kind === "deleted" ? "Deleted" : view.kind === "similar" ? `Similar to ${cardById(view.name).dataset.name}`
         : view.kind === "search" ? "Search results" : view.name;
 
@@ -20865,11 +21376,12 @@ const kindHeadingsClient = function kindHeadingsClient() {
         document.querySelector(".menu-item[data-kind=beats] .menu-count").textContent = beatsView.liveCount();
         document.querySelector(".menu-item[data-kind=deleted] .menu-count").textContent = cards.length - live.length + beatsView.deletedCount() + tracksView.deletedCount() + deletedPage.deletedCount();
         if (shown.kind === "home") home.render(homeTargets());
+        if (shown.kind === "learn") learn.render();
         viewTitle.textContent = pageTitle(shown);
-        searchScope.show(view, pageTitle(view), view.everywhere === true || view.kind === "home");
+        searchScope.show(view, pageTitle(view), view.everywhere === true || hasNoCards(view));
         showPageAbout(shown);
-        sortSelect.disabled = shown.kind === "similar" || shown.kind === "deleted" || shown.kind === "home";
-        songBox.showBars(shown.kind === "beats" || shown.kind === "search");
+        sortSelect.disabled = shown.kind === "similar" || shown.kind === "deleted" || hasNoCards(shown);
+        songBox.showBars(shown.kind === "beats" || shown.kind === "learn" || shown.kind === "search");
         arrange();
         songButtons.hidden = shown.kind !== "song";
         for (const card of cards) {
@@ -21027,7 +21539,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     document.addEventListener("keydown", event => { if (event.key === "Escape") { picker.hidden = true; picking = null; } });
     // Searching from Home searches everywhere. Only a search that starts or stops showing results from everywhere redraws the whole page.
     search.addEventListener("input", () => {
-        if (view.kind === "home") view.everywhere = true;
+        if (hasNoCards(view)) view.everywhere = true;
         if ((shownView().kind === "search") !== resultsShown) openView(view); else filter();
     });
     sortSelect.addEventListener("change", () => { localStorage.setItem(sortKey, sortSelect.value); render(); });
@@ -21127,6 +21639,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const tools = beatSongTools(beepbox.Config, beepbox.Song);
     const beatsPanel = document.getElementById("beats");
     let beatsView = null;
+    let learn = null;
     // Sound id → the song's channels holding that sound; its card's Add button then reads Remove.
     let soundChannels = new Map();
     // Runs on every change of the song, so an Add undone with Ctrl+Z in the docked editor turns the button back to Add.
@@ -21147,6 +21660,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const songBox = songBoxClient({ tools, siteUrl, play, stop: stopListening, isPlaying: button => playingButton === button, onChange: songText => {
         showAddButtons(songText);
         beatsView?.songChanged(songText !== null);
+        learn?.songChanged(songText !== null);
     } });
     const editorPanel = editorPanelClient({ songBox, muted: settings.muted, onMutedPlay: settings.warnIfMuted });
     const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: tunedLink });
@@ -21166,6 +21680,9 @@ const kindHeadingsClient = function kindHeadingsClient() {
         tools, soundOf, soundOptions, songBox, state, save, askDelete, share: (data, button) => share.copy(data, button), songEditor,
     });
     beatsView.songChanged(songBox.songText() !== null);
+    learn = learnClient({ cards, tools, soundOf: tunedSoundOf, soundOptions, isDeletedSound, songBox, songEditor, state, save, play, stop: stopListening,
+        isPlaying: button => playingButton === button, siteUrl });
+    learn.songChanged(songBox.songText() !== null);
     const deletedPage = deletedClient({ state, save });
     const { headings: kindHeadings, show: showKindHeadings } = kindHeadingsClient();
     const home = homeClient({

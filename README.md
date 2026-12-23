@@ -82,6 +82,16 @@ Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Re
 
 ![The Beats page](docs/beats.png)
 
+## Learn
+
+**Learn**, at the top of the menu, plays drums, bass, chords and a melody together.
+
+- **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row, and **Undo** goes back.
+- **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
+- **Why this works**, under the player, explains each pattern you hear.
+- The **lessons** at the top set up the player and let you compare two versions of one idea.
+- **Add to song** puts it in your own song, as on Beats.
+
 ## Tracks
 
 *All tracks* holds whole songs made from the gallery's sounds, grouped by genre. Click *All tracks* in the menu to fold its genre list open and pick one genre.
