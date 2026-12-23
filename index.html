@@ -19289,7 +19289,7 @@
     <li><b>Listen</b> plays a sound or beat right here. <b>Open</b> opens it in UltraBox as a new song.
       The <b>Volume</b> slider under a sound makes it louder or softer for Listen, Add and Open; <b>↺</b> next to it (or a double-click) puts it back to 0. The speaker icon mutes the sound (so does dragging the slider all the way down); press it again for the volume you had before.</li>
     <li><b>✎</b> on a sound opens its edit window: plain sliders for how bright or dark it is, how much bass it has, how softly it starts and how long it rings on, room, echo, width, grit, left/right and pitch (hover a slider to read what it does).
-      Press <b>▶ Listen</b> there and move the sliders: you hear each change while it plays. Your edits are kept for Listen, Add and Open; <b>↺</b> undoes one slider, <b>Reset all</b> brings back the sound as it was. Listen plays every slider at exactly the percentage you set, but a song in UltraBox only knows fixed steps for some of them (Grit, Width and Echo have 8): the slider then shows <b>in UltraBox:</b> with the step Add and Open use. A ✎ in your accent colour means the sound is edited.</li>
+      Press <b>▶ Listen</b> there and move the sliders: you hear each change while it plays. Your edits are kept for Listen, Add and Open; <b>↺</b> undoes one slider, <b>Reset all</b> brings back the sound as it was. Echo, Width and Grit move in UltraBox's own 8 steps. Listen plays the other sliders at exactly what you set; where a song in UltraBox can only hold a value close to it, the slider shows <b>in UltraBox:</b> with the one Add and Open use. A ✎ in your accent colour means the sound is edited.</li>
     <li><b>☆</b> makes a sound one of your favourites.
       <b>New</b> in the menu (with a New label on each card) lists the sounds added since your last visit. New tracks get the label too. It goes away once you click or play another card; the sound stays on the New page until you leave it.</li>
     <li><b>Install as app</b> (in the menu) gives the gallery its own window and taskbar icon, or an icon on your phone's home screen. In Edge or Chrome it installs straight away;
@@ -21006,9 +21006,9 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const rest = (i.eqFilter ?? []).filter(p => p !== old);
         i.eqFilter = hz === null ? rest : [...rest, { type, cutoffHz: hz, linearGain: old?.linearGain ?? gain }];
     }
-    // An effect amount slider: 0 switches the effect off.
+    // An effect amount slider: 0 switches the effect off. With 8 steps or fewer the slider keeps to them (user's choice): rounding would be heard.
     const amount = (key, effect, range) => ({
-        min: () => 0, max: () => range - 1,
+        min: () => 0, max: () => range - 1, ...(range <= 8 ? { wholeSteps: true, steps: range - 1 } : {}),
         get: i => hasEffect(i, effect) ? toStep(i[key], range) : 0,
         set: (i, v) => { const step = Math.round(v); setEffect(i, effect, step > 0); if (step > 0) i[key] = toPercent(step, range); },
         fine: (live, v) => { live.effects |= 1 << C.effectNames.indexOf(effect); live[key] = v; },
@@ -21032,6 +21032,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
 
     // Each control: group, label, the words at both ends, tip (plain words: what it does, what to listen for), and get/set on instrument JSON.
     // A value may lie between UltraBox's steps: set rounds it to the nearest, fine(live, value) puts the exact one on the synth's instrument.
+    // wholeSteps: the slider has only UltraBox's own steps.
     // exact: set needs no rounding worth telling. steps: how many positions the slider has (100 unless given).
     // applies(instrument, drum) leaves a control out of a sound it does not fit; off(instrument) greys it out (echo timing without echo).
     const controls = [
@@ -21070,7 +21071,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         { key: "echoTiming", group: "Space", label: "Echo timing", ends: ["Quick", "Slow"],
           tip: "The time between the echo's repeats. Only heard when Echo is on.",
           // Whole steps only: they are the times that stay on the beat.
-          off: i => !hasEffect(i, "echo"), min: () => 0, max: () => C.echoDelayRange - 1, steps: C.echoDelayRange - 1,
+          off: i => !hasEffect(i, "echo"), min: () => 0, max: () => C.echoDelayRange - 1, wholeSteps: true, steps: C.echoDelayRange - 1,
           get: echoDelayOf, set: (i, v) => { i.echoDelayBeats = Math.round(1000 * (v + 1) * C.echoDelayStepTicks / ticksPerBeat) / 1000; },
           show: v => beats((v + 1) * C.echoDelayStepTicks / ticksPerBeat) },
         { key: "pan", group: "Space", label: "Left / right", ends: ["Left", "Right"],
@@ -21105,6 +21106,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
           set: (i, v) => { setEffect(i, "vibrato", v > 0); i.vibrato = vibratos[v][0]; } },
     ];
     const controlByKey = Object.fromEntries(controls.map(c => [c.key, c]));
+    // For a short while (2026-12-23) these sliders could be saved between two steps.
+    for (const edits of Object.values(state.soundEdits)) for (const key of Object.keys(edits)) if (controlByKey[key].wholeSteps) edits[key] = Math.round(edits[key]);
 
     const drumChannelIds = new Set(cards.filter(c => c.dataset.drum === "true").map(c => c.dataset.id));
     const isDrumChannel = id => drumChannelIds.has(id);
