@@ -21443,9 +21443,9 @@ const tracksClient = function tracksClient({ tracks, state, save, play, stop, is
 };
 const soundOptionsClient = function soundOptionsClient({ cards, favourites, isDeletedSound }) {
     // Sounds of the part's family (Drums, Bass...) and kind (drum or not), grouped by category with the part's own category first.
-    // Deleted sounds are not offered, but a part keeps its own sound.
+    // The part's own sound comes first, on its own (also when it is deleted), and again at its place in its category, where sound-picker.mjs opens the list.
     return function soundOptions(part) {
-        const fits = cards.filter(c => (part.group === null || c.dataset.group === part.group) && (c.dataset.drum === "true") === part.drum && c.dataset.id !== part.sound && !isDeletedSound(c.dataset.id));
+        const fits = cards.filter(c => (part.group === null || c.dataset.group === part.group) && (c.dataset.drum === "true") === part.drum && !isDeletedSound(c.dataset.id));
         const isFavourite = c => favourites().includes(c.dataset.id);
         // Sounds named like the part ("Snap Clap" for a Clap, "Tick Hat" for Hats) come before the rest of the category.
         const words = part.name.toLowerCase().split(/\s+/).map(w => w.replace(/s$/, "")).filter(w => w && !/^\d/.test(w));
@@ -23001,9 +23001,10 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
             lock.title = locked ? "Locked: Surprise me leaves this row alone" : "Lock this row, so Surprise me leaves it alone";
             for (const slot of slotsOf[row]) {
                 const { id, volume } = setup.sounds[slot];
-                const { name, group, role, drum } = cardOf(id).dataset;
+                const { group, role, drum } = cardOf(id).dataset;
                 const select = slotField("learn-sound", slot);
-                select.replaceChildren(...soundOptions({ name, group, role, drum: drum === "true", sound: id }));
+                // Without a name to sort by, the list keeps its order whichever sound is chosen.
+                select.replaceChildren(...soundOptions({ name: "", group, role, drum: drum === "true", sound: id }));
                 select.value = id;
                 slotField("learn-volume", slot).value = volume;
                 const star = slotField("part-fav", slot);
@@ -23867,10 +23868,10 @@ const kindHeadingsClient = function kindHeadingsClient() {
         else popup.style.bottom = `${innerHeight - box.top + 4}px`;
         open = { select, popup };
 
-        // The chosen sound is shown in the middle of the list; when it sits only in a folded section, that section opens for this time.
-        const chosenRows = [...list.querySelectorAll(".sound-picker-row.chosen")];
-        if (chosenRows.length > 0 && !chosenRows.some(r => r.offsetParent)) chosenRows[0].closest(".sound-picker-section")?.classList.add("open");
-        const chosen = chosenRows.find(r => r.offsetParent);
+        // The list opens with the chosen sound's place in a section in the middle; when that is folded away, its section opens for this time.
+        const chosenInSections = [...list.querySelectorAll(".sound-picker-section .sound-picker-row.chosen")];
+        if (chosenInSections.length > 0 && !chosenInSections.some(r => r.offsetParent)) chosenInSections[0].closest(".sound-picker-section").classList.add("open");
+        const chosen = chosenInSections.find(r => r.offsetParent) ?? list.querySelector(".sound-picker-row.chosen");
         if (chosen) {
             const rowTop = chosen.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
             list.scrollTop = rowTop - (list.clientHeight - chosen.offsetHeight) / 2;
