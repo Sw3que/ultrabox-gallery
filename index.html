@@ -585,6 +585,20 @@
   }
 
 
+  #open-backup { display: flex; flex-direction: column; align-items: center; border-color: var(--gold); }
+  #backup-setting p { margin: 0; font-size: calc(13px * var(--text-scale, 1)); }
+  #backup-setting .backup-help { color: var(--muted); }
+  .backup-status, #settings #backup-setting > .backup-status { color: var(--muted); font-size: calc(12px * var(--text-scale, 1)); font-weight: 400; text-transform: none; letter-spacing: normal; }
+  .backup-status.due, #settings #backup-setting > .backup-status.due { color: var(--gold); }
+  /* Clears the sticky search bar when jumped to from the menu. */
+  #how-to, #glossary { scroll-margin-top: 70px; }
+  #backup-note { max-width: 760px; margin-bottom: 14px; padding: 12px 16px; border: 1px solid var(--gold); border-radius: 10px; background: var(--card); }
+  #backup-note p { margin: 0 0 8px; }
+  .backup-note-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #import-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--card); }
+  #import-note span { flex: 1 1 240px; }
+
+
   .saved-beat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-min) + 20px), 100%), 1fr)); gap: 12px; }
   .saved-beat { background: var(--card); border: 1px solid var(--accent-soft); border-radius: 10px; padding: var(--card-pad); display: flex; flex-direction: column; gap: 10px; }
   .saved-beat h3 { margin: 0; font-size: calc(16px * var(--text-scale, 1)); overflow-wrap: anywhere; }
@@ -670,6 +684,7 @@
   <div class="footer">
     <button id="install-app" type="button">Install as app</button>
     <div id="install-help" hidden><p id="install-help-text"></p><button id="install-done" type="button">I've installed it, hide this button</button><button id="install-help-close" type="button">Close</button></div>
+    <button type="button" id="open-backup" title="Open the settings at Export and Import">💾 Backup<span class="backup-status"></span></button>
     <a href="#how-to">How to use</a>
     <a href="#glossary">Glossary</a>
     <div class="credits">
@@ -701,6 +716,7 @@
     <form><input type="text" placeholder="New collection"><button type="submit">Add</button></form>
   </div>
   <div id="share-banner" hidden><span id="share-text"></span><button type="button" id="share-accept" hidden></button><button type="button" id="share-close">Close</button></div>
+  <div id="import-note" role="status" hidden><span></span><button type="button" class="undo-import">Undo import</button><button type="button" id="import-note-close" aria-label="Close">✕</button></div>
   <section id="home" hidden>
   <div class="home-tiles" id="home-main"></div>
   <h2 id="home-collections-title">Your collections</h2>
@@ -18161,6 +18177,12 @@
     <button type="button" role="menuitem" data-notes="false"><span class="icon">+</span>Sound only (no notes)</button>
   </div>
   <section id="how-to"><h2>How to use</h2>
+  <div id="backup-note">
+    <p><b>⚠ Important: make backups.</b> Your favourites, collections, saved beats and edits are kept only in this browser.
+      <b>Clearing your browser data wipes all of it</b>, and a backup file is the only way to get it back.</p>
+    <p>Press <b>Back up my data</b> now and then, and keep the file somewhere safe. <b>Restore a backup</b> loads one again, also in another browser or on another device.</p>
+    <div class="backup-note-buttons"><button type="button" class="backup-now">💾 Back up my data</button><button type="button" class="backup-restore">Restore a backup</button><span class="backup-status"></span></div>
+  </div>
   <ol class="how-to">
     <li><b>←</b> next to the page title (or your browser's or mouse's Back button) goes back to the page you were on, at the same spot.</li>
     <li><b>Listen</b> plays a sound or beat right here. <b>Open</b> opens it in UltraBox as a new song.
@@ -18203,8 +18225,8 @@
       <b>Save</b> keeps the changes, so Listen and Open play your version (the button then says Edited). <b>Back to original</b> then Save undoes them.</li>
     <li><b>Delete</b> on a sound, beat or track asks first. For a beat or track you can keep or delete its sounds too (all of them, or one by one after listening).
       <b>Deleted</b> in the menu, under Sounds, lists everything deleted (sounds, beats, tracks and collections) and brings it back.</li>
-    <li>Favourites, collections, saved tracks, starred beats, your own beats, track edits, sound volumes, sound edits and everything deleted are saved in this browser only. <b>Export</b> (in <b>⚙</b> settings) saves them to a file, <b>Import</b> loads such a file,
-      for example on another device or after clearing the browser.</li>
+    <li>Favourites, collections, saved tracks, starred beats, your own beats, track edits, sound volumes, sound edits and everything deleted are saved in this browser only. <b>Export</b> (press <b>💾 Backup</b> in the menu) saves them to a file,
+      <b>Import</b> combines such a file with what is here: lists are added together, and where both have a different edit or volume the newest one stays. <b>Undo import</b>, in the same place, puts everything back as it was before.</li>
     <li>Click a genre label on a card (House, Techno...) to see all sounds of that genre, or a collection label to open that collection.</li>
     <li><b>⚙</b> next to the title opens the settings: colour theme and accent colour (click the name for the preset colours, or the colour square to pick your own), card size, text size, instant scrolling (the mouse wheel jumps straight to its spot instead of gliding), the volume of everything played here, and the start page
       (<b>Home</b> shows a tile for each part of the gallery and your collections).</li>
@@ -18214,6 +18236,13 @@
 </main>
 <div id="settings" role="dialog" aria-label="Settings" hidden>
   <h3>Settings <button id="settings-close" type="button" title="Close">✕</button></h3>
+  <div class="setting" id="backup-setting"><span>Backup</span>
+    <p><b>Important:</b> your favourites, collections, saved beats and edits are kept only in this browser. Clearing your browser data wipes them for good, unless you have a backup file.</p>
+    <div class="backup"><button id="export" type="button">Export</button><button id="import" type="button">Import</button></div>
+    <button class="undo-import" type="button" hidden>Undo import</button>
+    <p class="backup-help"><b>Export</b> saves everything to a file. <b>Import</b> adds a file to what is here.</p>
+    <span class="backup-status"></span>
+    <input type="file" id="import-file" accept=".json,application/json" hidden></div>
   <div class="setting"><div class="fold-head"><button type="button" class="fold-toggle" aria-expanded="false">Colour theme</button><span class="current"></span><input type="color" id="theme-custom" title="Pick your own background colour"></div><div class="fold-body" hidden><div class="theme-choices"><button type="button" class="theme-choice" data-value="dark"><i style="background: linear-gradient(135deg, #111216 50%, #a99bff 50%)"></i>Dark</button><button type="button" class="theme-choice" data-value="light"><i style="background: linear-gradient(135deg, #f4f4f8 50%, #6a52e0 50%)"></i>Light</button><button type="button" class="theme-choice" data-value="midnight"><i style="background: linear-gradient(135deg, #0c1322 50%, #6fb3ff 50%)"></i>Midnight blue</button><button type="button" class="theme-choice" data-value="forest"><i style="background: linear-gradient(135deg, #0f1712 50%, #7fd69a 50%)"></i>Forest</button><button type="button" class="theme-choice" data-value="sunset"><i style="background: linear-gradient(135deg, #1a1013 50%, #ff9b71 50%)"></i>Sunset</button><button type="button" class="theme-choice" data-value="contrast"><i style="background: linear-gradient(135deg, #000000 50%, #ffe14d 50%)"></i>High contrast</button></div></div></div>
   <div class="setting"><div class="fold-head"><button type="button" class="fold-toggle" aria-expanded="false">Accent colour</button><span class="current"></span><input type="color" id="accent-custom" title="Pick any colour"></div><div class="fold-body" hidden><div class="accent-choices"><button type="button" id="accent-theme">Theme</button><button type="button" class="accent-choice" data-value="#a99bff" style="background: #a99bff" title="#a99bff"></button><button type="button" class="accent-choice" data-value="#6fb3ff" style="background: #6fb3ff" title="#6fb3ff"></button><button type="button" class="accent-choice" data-value="#4fd1c5" style="background: #4fd1c5" title="#4fd1c5"></button><button type="button" class="accent-choice" data-value="#7fd69a" style="background: #7fd69a" title="#7fd69a"></button><button type="button" class="accent-choice" data-value="#ffb454" style="background: #ffb454" title="#ffb454"></button><button type="button" class="accent-choice" data-value="#ff9b71" style="background: #ff9b71" title="#ff9b71"></button><button type="button" class="accent-choice" data-value="#ff7eb6" style="background: #ff7eb6" title="#ff7eb6"></button><button type="button" class="accent-choice" data-value="#ff6b6b" style="background: #ff6b6b" title="#ff6b6b"></button></div></div></div>
   <div class="setting"><span>Card size</span><div class="segmented" data-setting="cardSize"><button type="button" data-value="compact">Compact</button><button type="button" data-value="normal">Normal</button><button type="button" data-value="large">Large</button></div></div>
@@ -18222,7 +18251,6 @@
   <div class="setting"><span>Volume</span><label id="setting-volume"><input type="range" min="0" max="100" step="1"><output></output></label></div>
   <div class="setting"><span>Start page</span><select id="start-page"><option value="home">Home</option><option value="all">All sounds</option><option value="favourites">Favourites</option><option value="beats">Beats</option><option value="tracks">All tracks</option><option value="saved-tracks">Saved tracks</option></select></div>
   <div class="setting" id="install-setting" hidden><span>Install as app</span><button id="install-show" type="button">Show the button again</button></div>
-  <div class="setting"><span>Backup</span><div class="backup"><button id="export" type="button">Export</button><button id="import" type="button">Import</button></div><input type="file" id="import-file" accept=".json,application/json" hidden></div>
 </div>
 <div id="muted-note" role="status" hidden><span>The page is muted</span><button type="button" class="unmute">Unmute</button><button type="button" class="close" title="Close" aria-label="Close">✕</button></div>
 <section id="editor-panel" hidden>
@@ -20316,6 +20344,7 @@ const settingsClient = function settingsClient({ onVolume, onMute }) {
     document.addEventListener("keydown", event => { if (event.key === "Escape") setOpen(false); });
 
     return {
+        open: () => setOpen(true),
         volume: output,
         muted: () => muted,
         warnIfMuted,
@@ -20892,6 +20921,196 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         },
         songChanged(hasSong) { byId("learn-add").disabled = !hasSong; },
     };
+};
+const backupClient = function backupClient({ state, storageKey, soundNames, openSettings }) {
+    const tools = (function backupTools() {
+    // The saved values kept per key, where the newest change wins.
+    const maps = ["soundEdits", "soundVolumes", "soundVolumesBeforeMute", "trackEdits", "beatMixes"];
+    const copy = value => JSON.parse(JSON.stringify(value));
+    const mapsOf = state => Object.fromEntries(maps.map(map => [map, copy(state[map] ?? {})]));
+
+    // Notes the time of every value in those maps that differs from before (an earlier mapsOf).
+    function stampChanges(state, before, now) {
+        state.changedAt ??= {};
+        for (const map of maps) {
+            const old = before[map], current = state[map] ?? {};
+            for (const key of new Set([...Object.keys(old), ...Object.keys(current)])) {
+                if (JSON.stringify(old[key]) !== JSON.stringify(current[key])) (state.changedAt[map] ??= {})[key] = now;
+            }
+        }
+    }
+
+    function checkFile(data) {
+        const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+        const lists = ["favourites", "savedTracks", "ownTracks", "deletedTracks", "deletedSounds", "deletedBeats", "favouriteBeats", "savedBeats", "deletedSavedBeats", "deletedCollections"];
+        const fits = isObject(data) && Array.isArray(data.songs) && data.songs.every(song => typeof song?.name === "string" && Array.isArray(song.sounds))
+            && lists.every(list => data[list] === undefined || Array.isArray(data[list])) && [...maps, "changedAt"].every(map => data[map] === undefined || isObject(data[map]));
+        if (!fits) throw new Error("This is not a backup file from this gallery.");
+    }
+
+    // The saved state with a backup file's added to it, as a new object; state is left as it was.
+    function merge(state, data) {
+        checkFile(data);
+        const next = copy(state);
+        const ids = list => (list ?? []).map(sound => sound.id ?? sound);
+        const combined = (list, more) => [...new Set([...(list ?? []), ...more])];
+        for (const list of ["favourites", "deletedSounds"]) next[list] = combined(next[list], ids(data[list]));
+        for (const list of ["savedTracks", "deletedTracks", "deletedBeats", "favouriteBeats"]) next[list] = combined(next[list], data[list] ?? []);
+        next.songs ??= [];
+        for (const { name, sounds } of data.songs) {
+            const own = next.songs.find(song => song.name === name);
+            if (own) own.sounds = combined(own.sounds, ids(sounds));
+            else next.songs.push({ name, sounds: ids(sounds) });
+        }
+        next.ownTracks = [...(next.ownTracks ?? []), ...(data.ownTracks ?? []).filter(track => !(next.ownTracks ?? []).some(own => own.link === track.link))];
+
+        next.deletedCollections ??= [];
+        for (const { name, sounds } of data.deletedCollections ?? []) {
+            if (![...next.songs, ...next.deletedCollections].some(collection => collection.name === name)) next.deletedCollections.push({ name, sounds: ids(sounds) });
+        }
+
+        // A beat in both places keeps the version saved last; one deleted here stays deleted.
+        next.savedBeats ??= [];
+        next.deletedSavedBeats ??= [];
+        const beatIn = (list, id) => list.find(beat => beat.id === id);
+        for (const beat of data.savedBeats ?? []) {
+            if (beatIn(next.deletedSavedBeats, beat.id)) continue;
+            const own = beatIn(next.savedBeats, beat.id);
+            if (!own) next.savedBeats.push(beat);
+            else if (beat.savedAt > own.savedAt) Object.assign(own, beat);
+        }
+        for (const beat of data.deletedSavedBeats ?? []) if (!beatIn(next.savedBeats, beat.id) && !beatIn(next.deletedSavedBeats, beat.id)) next.deletedSavedBeats.push(beat);
+
+        // The newest change wins, also when it was a reset. Values from before changes were timed count as oldest; between two of those, the one here stays.
+        next.changedAt ??= {};
+        for (const map of maps) {
+            const mine = next[map] ??= {}, theirs = data[map] ?? {};
+            const mineAt = next.changedAt[map] ??= {}, theirsAt = data.changedAt?.[map] ?? {};
+            for (const key of new Set([...Object.keys(theirs), ...Object.keys(theirsAt)])) {
+                const here = mineAt[key] ?? 0, there = theirsAt[key] ?? 0;
+                const isNew = !(key in mine) && here === 0;
+                if (there <= here && !isNew) continue;
+                if (key in theirs) mine[key] = theirs[key];
+                else delete mine[key];
+                if (there > 0) mineAt[key] = there;
+            }
+        }
+        return next;
+    }
+
+    // Whether two saved states hold the same things (times left out).
+    function sameContent(a, b) {
+        const content = state => {
+            const { savedAt, changedAt, ...rest } = state;
+            const sorted = value => Array.isArray(value) ? value.map(sorted) : value !== null && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map(key => [key, sorted(value[key])])) : value;
+            return JSON.stringify(sorted(rest));
+        };
+        return content(a) === content(b);
+    }
+
+    return { mapsOf, stampChanges, merge, sameContent };
+})();
+    const undoKey = "ultrabox-gallery-before-import";
+    const lastBackupKey = "ultrabox-gallery-last-backup";
+    // What the page says after the reload that follows an import.
+    const messageKey = "ultrabox-gallery-import-message";
+    let stamped = tools.mapsOf(state);
+
+    function beforeSave() {
+        tools.stampChanges(state, stamped, Date.now());
+        stamped = tools.mapsOf(state);
+    }
+
+    const day = time => new Date(time).setHours(0, 0, 0, 0);
+    function showStatus() {
+        const last = Number(localStorage.getItem(lastBackupKey) ?? 0);
+        const days = Math.round((day(Date.now()) - day(last)) / 86400000);
+        const when = days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+        const changed = state.savedAt > last;
+        for (const status of document.querySelectorAll(".backup-status")) {
+            status.textContent = last === 0 ? "No backup made in this browser yet" : `Last backup: ${when}${changed ? ", changes since" : ""}`;
+            status.classList.toggle("due", last === 0 || changed && days >= 7);
+        }
+    }
+
+    function exportFile() {
+        const names = soundNames();
+        const named = ids => ids.map(id => ({ id, name: names[id] ?? "(sound no longer in the gallery)" }));
+        const collections = list => list.map(({ name, sounds }) => ({ name, sounds: named(sounds) }));
+        const file = { ...state, favourites: named(state.favourites), songs: collections(state.songs), deletedSounds: named(state.deletedSounds), deletedCollections: collections(state.deletedCollections) };
+        const now = new Date();
+        const two = number => String(number).padStart(2, "0");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+        link.download = `sound-gallery-backup-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}.json`;
+        link.click();
+        localStorage.setItem(lastBackupKey, String(now.getTime()));
+        showStatus();
+    }
+
+    // Every part of the page reads the saved state at start, so a changed state is shown by loading the page again.
+    function reloadWith(text, message) {
+        localStorage.setItem(storageKey, text);
+        sessionStorage.setItem(messageKey, JSON.stringify(message));
+        location.reload();
+    }
+
+    async function importFile(file) {
+        const text = await file.text();
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch {
+            throw new Error("This is not a backup file from this gallery.");
+        }
+        beforeSave();
+        const merged = tools.merge(state, data);
+        if (tools.sameContent(state, merged)) {
+            alert("Everything in this file is already here, so nothing changed.");
+            return;
+        }
+        localStorage.setItem(undoKey, JSON.stringify({ at: Date.now(), state }));
+        const added = [["favourites", "favourite"], ["songs", "collection"], ["savedTracks", "saved track"], ["ownTracks", "own track"], ["savedBeats", "saved beat"]]
+            .map(([list, word]) => [merged[list].length - (state[list] ?? []).length, word]).filter(([count]) => count > 0).map(([count, word]) => `${count} ${word}${count === 1 ? "" : "s"}`);
+        reloadWith(JSON.stringify({ ...merged, savedAt: Date.now() }), { text: `Backup imported${added.length > 0 ? `: ${added.join(", ")} added` : ""}. Nothing you had here was removed from your lists.`, undo: true });
+    }
+
+    function undoImport() {
+        const before = JSON.parse(localStorage.getItem(undoKey));
+        if (!confirm(`Go back to how everything was just before the import of ${new Date(before.at).toLocaleString()}? Anything you changed after it is undone too.`)) return;
+        localStorage.removeItem(undoKey);
+        reloadWith(JSON.stringify(before.state), { text: "Import undone. Everything is back to how it was before it.", undo: false });
+    }
+
+    const input = document.getElementById("import-file");
+    input.addEventListener("change", () => {
+        importFile(input.files[0]).catch(e => alert(`Could not import: ${e.message}`)).finally(() => { input.value = ""; });
+    });
+    document.getElementById("open-backup").addEventListener("click", event => {
+        event.stopPropagation();
+        openSettings();
+        document.getElementById("settings").scrollTop = 0;
+        document.getElementById("export").focus();
+    });
+    document.getElementById("export").addEventListener("click", exportFile);
+    for (const button of document.querySelectorAll(".backup-now")) button.addEventListener("click", exportFile);
+    for (const button of [document.getElementById("import"), ...document.querySelectorAll(".backup-restore")]) button.addEventListener("click", () => input.click());
+    for (const button of document.querySelectorAll(".undo-import")) {
+        button.hidden = localStorage.getItem(undoKey) === null;
+        button.addEventListener("click", undoImport);
+    }
+
+    const note = document.getElementById("import-note");
+    document.getElementById("import-note-close").addEventListener("click", () => { note.hidden = true; });
+    const message = JSON.parse(sessionStorage.getItem(messageKey) ?? "null");
+    if (message) {
+        sessionStorage.removeItem(messageKey);
+        note.hidden = false;
+        note.firstElementChild.textContent = message.text;
+        note.querySelector(".undo-import").hidden = !message.undo;
+    }
+    showStatus();
+    return { beforeSave, showStatus };
 };
 const savedBeatsClient = function savedBeatsClient({ state, save, learn, tools, songBox, songEditor, play, stop, isPlaying, siteUrl, openLearn }) {
     state.savedBeats ??= [];
@@ -21519,7 +21738,14 @@ const kindHeadingsClient = function kindHeadingsClient() {
         return newPage.ids.has(card.dataset.id);
     };
 
-    const save = () => { state.savedAt = Date.now(); localStorage.setItem(storageKey, JSON.stringify(state)); render(); };
+    const backup = backupClient({ state, storageKey, soundNames: () => Object.fromEntries(cards.map(c => [c.dataset.id, c.dataset.name])), openSettings: settings.open });
+    const save = () => {
+        backup.beforeSave();
+        state.savedAt = Date.now();
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        backup.showStatus();
+        render();
+    };
     const songNamed = name => state.songs.find(s => s.name === name);
     const isFavourite = card => state.favourites.includes(card.dataset.id);
 
@@ -21740,57 +21966,6 @@ const kindHeadingsClient = function kindHeadingsClient() {
         save();
     }
 
-    function exportPicks() {
-        const names = Object.fromEntries(cards.map(c => [c.dataset.id, c.dataset.name]));
-        const named = ids => ids.map(id => ({ id, name: names[id] ?? "(sound no longer in the gallery)" }));
-        const file = { savedAt: state.savedAt, favourites: named(state.favourites), songs: state.songs.map(s => ({ name: s.name, sounds: named(s.sounds) })),
-            savedTracks: state.savedTracks, ownTracks: state.ownTracks, trackEdits: state.trackEdits, deletedTracks: state.deletedTracks, deletedSounds: named(state.deletedSounds),
-            deletedBeats: state.deletedBeats, favouriteBeats: state.favouriteBeats, savedBeats: state.savedBeats, deletedSavedBeats: state.deletedSavedBeats, beatMixes: state.beatMixes, soundVolumes: state.soundVolumes, soundVolumesBeforeMute: state.soundVolumesBeforeMute, soundEdits: state.soundEdits, deletedCollections: state.deletedCollections.map(s => ({ name: s.name, sounds: named(s.sounds) })) };
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
-        link.download = "song-picks.json";
-        link.click();
-    }
-
-    // Adds an exported file's favourites and song lists to this browser's; a song list with the same name gets the file's sounds added.
-    async function importPicks(file) {
-        const data = JSON.parse(await file.text());
-        if (!Array.isArray(data.songs)) throw new Error("This is not a file saved with Export.");
-        const ids = list => (list ?? []).map(sound => sound.id ?? sound);
-        state.favourites = [...new Set([...state.favourites, ...ids(data.favourites)])];
-        for (const song of data.songs) {
-            const own = songNamed(song.name) ?? state.songs[state.songs.push({ name: song.name, sounds: [] }) - 1];
-            own.sounds = [...new Set([...own.sounds, ...ids(song.sounds)])];
-        }
-        // Saved tracks and your own tracks came later; an older file has neither.
-        state.savedTracks = [...new Set([...state.savedTracks, ...(data.savedTracks ?? [])])];
-        const newOwnTracks = (data.ownTracks ?? []).filter(t => !state.ownTracks.some(own => own.link === t.link));
-        state.ownTracks = [...state.ownTracks, ...newOwnTracks];
-        state.trackEdits = { ...state.trackEdits, ...(data.trackEdits ?? {}) };
-        state.deletedTracks = [...new Set([...state.deletedTracks, ...(data.deletedTracks ?? [])])];
-        state.deletedSounds = [...new Set([...state.deletedSounds, ...ids(data.deletedSounds)])];
-        state.deletedBeats = [...new Set([...state.deletedBeats, ...(data.deletedBeats ?? [])])];
-        state.beatMixes = { ...state.beatMixes, ...(data.beatMixes ?? {}) };
-        state.favouriteBeats = [...new Set([...state.favouriteBeats, ...(data.favouriteBeats ?? [])])];
-        // A beat in both places keeps the version saved last; one deleted here stays deleted.
-        const isDeletedBeat = id => state.deletedSavedBeats.some(b => b.id === id);
-        for (const beat of (data.savedBeats ?? []).filter(b => !isDeletedBeat(b.id))) {
-            const own = state.savedBeats.find(b => b.id === beat.id);
-            if (!own) state.savedBeats.push(beat);
-            else if (beat.savedAt > own.savedAt) Object.assign(own, beat);
-        }
-        const isKnownBeat = id => isDeletedBeat(id) || state.savedBeats.some(b => b.id === id);
-        state.deletedSavedBeats = [...state.deletedSavedBeats, ...(data.deletedSavedBeats ?? []).filter(b => !isKnownBeat(b.id))];
-        state.soundVolumes = { ...state.soundVolumes, ...(data.soundVolumes ?? {}) };
-        state.soundVolumesBeforeMute = { ...state.soundVolumesBeforeMute, ...(data.soundVolumesBeforeMute ?? {}) };
-        state.soundEdits = { ...state.soundEdits, ...(data.soundEdits ?? {}) };
-        const known = name => songNamed(name) || state.deletedCollections.some(c => c.name === name);
-        const newDeleted = (data.deletedCollections ?? []).filter(c => !known(c.name)).map(c => ({ name: c.name, sounds: ids(c.sounds) }));
-        state.deletedCollections = [...state.deletedCollections, ...newDeleted];
-        save();
-        alert(`Imported ${ids(data.favourites).length} favourites, ${data.songs.length} collections and ${newOwnTracks.length} of your own tracks.`);
-    }
-
     for (const card of cards) {
         // The picker opens under the card's ⋯ menu button, as the menu holding the + item closes.
         card.querySelector(".pick").addEventListener("click", event => { event.stopPropagation(); openPicker(card.dataset.id, card.querySelector(".sound-menu-toggle")); });
@@ -21860,13 +22035,6 @@ const kindHeadingsClient = function kindHeadingsClient() {
         const song = songNamed(view.name);
         share.copy({ type: "collection", name: song.name, sounds: song.sounds }, event.currentTarget);
     });
-    document.getElementById("export").addEventListener("click", exportPicks);
-    const importFile = document.getElementById("import-file");
-    document.getElementById("import").addEventListener("click", () => importFile.click());
-    importFile.addEventListener("change", () => {
-        importPicks(importFile.files[0]).catch(e => alert(`Could not import: ${e.message}`)).finally(() => { importFile.value = ""; });
-    });
-
     // One synth for the whole page, so starting a sound stops the one before it.
     // A button shows "Stop" while its sound plays; a button with data-idle and data-busy (a preview's ▶ and ■) shows those instead.
     let synth = null;

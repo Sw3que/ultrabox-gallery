@@ -8,6 +8,10 @@ Sounds, preset beats and whole tracks for [UltraBox](https://ultraabox.github.io
 
 Nothing to download or sign up for. New sounds show up by themselves, marked **New**.
 
+> [!IMPORTANT]
+> **Make backups of what you save.** Your favourites, collections, saved beats and edits are kept only in your own browser. **Clearing your browser data wipes all of it**, and nobody can bring it back for you.
+> Press **💾 Backup** in the menu, then **Export**, now and then, and keep the file somewhere safe. [More about backups](#your-favourites-are-kept-in-your-browser)
+
 ![The gallery: a menu on the left, sound cards on the right](docs/sounds.png)
 
 ## Getting started
@@ -125,8 +129,14 @@ Once the app is installed, press **I've installed it, hide this button** under t
 
 ## Your favourites are kept in your browser
 
-Favourites, collections, starred beats, sound edits, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
-To move them to another device or browser, open **⚙ Settings** (next to the title), press **Export** to save a file, then **Import** that file on the other device.
+Favourites, collections, saved and starred beats, sound edits, saved tracks and track edits are stored in your own browser only. Nothing is sent anywhere.
+Clearing your browser data (history, cookies and site data) erases them, so make a backup now and then:
+
+1. Press **💾 Backup** in the menu, then **Export**. It saves a file with the date in its name; the line under the button says when you last did.
+2. Keep that file somewhere safe, and keep a few older ones too.
+3. To get everything back, or to move it to another device or browser, press **💾 Backup** there, then **Import**, and pick the newest file.
+
+Importing adds to what is already there and never empties your lists. If the same edit or volume differs, the newest change stays. **Undo import**, in the same place, puts everything back as it was before the import.
 
 **How to use** at the bottom of the menu explains every button step by step, and **Glossary** explains the music words.
 
