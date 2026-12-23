@@ -68,6 +68,15 @@ Already have a song? Press **Paste** next to **Your song** with your song's link
 Press **▶ Listen** in the window and move a slider: you hear the change while it plays. Hover over a slider to read what it does.
 Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Reset all** brings back the original sound.
 
+### Your own rhythm for a drum sound
+
+Drum sounds have a second tab in that window, **Rhythm**: a grid of boxes, 4 beats of 4 boxes per bar.
+
+- Click a box to make it loud, normal, soft or off, or drag over several. **🎲 Random** fills the grid for you.
+- **Bars** makes the rhythm 1, 2 or 4 bars long, and **Speed** sets how fast it plays.
+- **+ New** adds another rhythm. The one you pick is what the sound plays with Listen, Add and Open, and all of them are in the sound's ⋯ menu.
+- **Save sound settings with this rhythm** keeps a copy of the sliders with it. **Sound settings** in the Sound tab lists every saved set, so you can switch between them.
+
 ## Favourites and collections
 
 - **☆** on a sound makes it a favourite (beats have a ☆ too). *Favourites* in the menu lists them.
@@ -91,6 +100,7 @@ Your edits are kept for Listen, Add and Open; **↺** undoes one slider and **Re
 **Learn**, at the top of the menu, plays drums, bass, chords and a melody together.
 
 - **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row. **↶** brings back what that row had before, and **Undo** goes back for the whole beat.
+- **☆** beside a sound makes it a favourite, and **+** puts it in one of your collections.
 - **▶** plays one row alone. Under **Drum sounds**, the kick, the clap and the hats each have their own ▶, 🎲 (another sound) and ↶, and a checkbox to switch them off.
 - **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
 - **Why this works**, under the player, explains each pattern you hear.
