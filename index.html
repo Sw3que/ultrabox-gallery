@@ -575,7 +575,8 @@
   .learn-sounds .part-fav { padding: 0; }
   .learn-row select { width: 100%; padding: 5px 4px; text-overflow: ellipsis; }
   .learn-player input.learn-volume { width: 100%; padding: 5px 2px 5px 6px; }
-  .learn-sound-label { grid-column: 1 / 3; text-align: right; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
+  .learn-row:not(.off) > .learn-sounds > .muted { opacity: 0.5; }
+  .learn-sound-label { grid-column: 1 / 3; justify-self: end; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
   #learn-drum-toggle { grid-column: 4 / -1; justify-self: start; border: none; background: none; padding: 4px 0; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
   #learn-drum-toggle::before { content: "▸ "; }
   #learn-drum-toggle[aria-expanded=true]::before { content: "▾ "; }
@@ -588,7 +589,7 @@
     .learn-pattern { grid-column: 1 / -1; grid-row: 2; }
     .learn-sounds { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 22px 56px; gap: 8px; align-items: center; }
     #learn-drum-sounds:not([hidden]) { grid-template-columns: max-content 30px minmax(0, 1fr) 22px 56px; }
-    .learn-sound-label { grid-column: auto; text-align: left; }
+    .learn-sound-label { grid-column: auto; justify-self: start; }
     #learn-drum-toggle { grid-column: 1 / -1; }
     #learn-why { grid-template-columns: 1fr; gap: 2px; }
     #learn-why dd { margin-bottom: 10px; }
@@ -753,7 +754,7 @@
         <label class="learn-name"><input type="checkbox" class="learn-on"> Drums</label>
         <select class="learn-pattern" aria-label="Drums pattern"><option value="four-floor">Four on the floor</option><option value="backbeat">Backbeat</option><option value="half-time">Half-time</option><option value="two-step">Skipping kick</option></select>
         <span class="learn-buttons"><button type="button" class="learn-alone" data-only="drums" data-idle="▶" data-busy="■" title="Play only this row">▶</button><button type="button" class="learn-dice" title="Surprise me, only this row">🎲</button><button type="button" class="learn-lock"></button></span>
-        <button type="button" id="learn-drum-toggle" aria-expanded="false" aria-controls="learn-drum-sounds">Drum sounds</button><div class="learn-sounds" id="learn-drum-sounds" hidden><span class="learn-sound-label">Kick</span><button type="button" class="learn-alone" data-only="kick" data-idle="▶" data-busy="■" title="Play only: Kick">▶</button><select class="learn-sound" data-slot="kick" data-first-tag="now" aria-label="Drums: Kick"></select><button class="part-fav" type="button" data-slot="kick">☆</button><input type="number" class="learn-volume" data-slot="kick" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><span class="learn-sound-label">Clap or snare</span><button type="button" class="learn-alone" data-only="clap" data-idle="▶" data-busy="■" title="Play only: Clap or snare">▶</button><select class="learn-sound" data-slot="clap" data-first-tag="now" aria-label="Drums: Clap or snare"></select><button class="part-fav" type="button" data-slot="clap">☆</button><input type="number" class="learn-volume" data-slot="clap" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><span class="learn-sound-label">Hats</span><button type="button" class="learn-alone" data-only="hats" data-idle="▶" data-busy="■" title="Play only: Hats">▶</button><select class="learn-sound" data-slot="hats" data-first-tag="now" aria-label="Drums: Hats"></select><button class="part-fav" type="button" data-slot="hats">☆</button><input type="number" class="learn-volume" data-slot="hats" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div>
+        <button type="button" id="learn-drum-toggle" aria-expanded="false" aria-controls="learn-drum-sounds">Drum sounds</button><div class="learn-sounds" id="learn-drum-sounds" hidden><label class="learn-sound-label" title="Switch this sound on or off"><input type="checkbox" class="learn-slot-on" data-slot="kick"> Kick</label><button type="button" class="learn-alone" data-only="kick" data-idle="▶" data-busy="■" title="Play only: Kick">▶</button><select class="learn-sound" data-slot="kick" data-first-tag="now" aria-label="Drums: Kick"></select><button class="part-fav" type="button" data-slot="kick">☆</button><input type="number" class="learn-volume" data-slot="kick" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><label class="learn-sound-label" title="Switch this sound on or off"><input type="checkbox" class="learn-slot-on" data-slot="clap"> Clap or snare</label><button type="button" class="learn-alone" data-only="clap" data-idle="▶" data-busy="■" title="Play only: Clap or snare">▶</button><select class="learn-sound" data-slot="clap" data-first-tag="now" aria-label="Drums: Clap or snare"></select><button class="part-fav" type="button" data-slot="clap">☆</button><input type="number" class="learn-volume" data-slot="clap" min="-25" max="25" step="1" title="Volume" aria-label="Volume"><label class="learn-sound-label" title="Switch this sound on or off"><input type="checkbox" class="learn-slot-on" data-slot="hats"> Hats</label><button type="button" class="learn-alone" data-only="hats" data-idle="▶" data-busy="■" title="Play only: Hats">▶</button><select class="learn-sound" data-slot="hats" data-first-tag="now" aria-label="Drums: Hats"></select><button class="part-fav" type="button" data-slot="hats">☆</button><input type="number" class="learn-volume" data-slot="hats" min="-25" max="25" step="1" title="Volume" aria-label="Volume"></div>
       </div>
       <div class="learn-row" data-row="bass">
         <label class="learn-name"><input type="checkbox" class="learn-on"> Bass</label>
@@ -20424,7 +20425,7 @@
       With a song in Your song, <b>Bars</b> says where in your song the beat plays. Adding a beat again reuses the channels of sounds already in the song, so it adds no extra channels.
       <b>⧉</b> on a part copies it; every other beat then shows <b>Paste</b>, to mix that part into it (<b>✕</b> takes a pasted part out again). <b>In editor</b> opens the beat in the editor beside the gallery.</li>
     <li><b>Learn</b> (at the top of the menu) plays four rows together: drums, bass, chords and a melody. <b>Surprise me</b> picks new notes and sounds; <b>🔓</b> locks a row you like so it stays,
-      <b>🎲</b> changes only that row, <b>▶</b> plays only that row (under <b>Drum sounds</b>, only the kick, the clap or the hats), and <b>Undo</b> brings back what was there. <b>Change</b> limits it to only the notes or only the sounds; <b>Sounds from</b> switches between your favourites and all sounds.
+      <b>🎲</b> changes only that row, <b>▶</b> plays only that row (under <b>Drum sounds</b>, only the kick, the clap or the hats; the checkbox before each switches it off), and <b>Undo</b> brings back what was there. <b>Change</b> limits it to only the notes or only the sounds; <b>Sounds from</b> switches between your favourites and all sounds.
       A lesson at the top sets up the player and lists every pattern of its row with what it does; click one to hear it. <b>Add an instrument</b> puts in percussion, a cymbal, a pad, a second melody, vocals or a riser (<b>✕</b> takes one out).
       <b>Save as beat</b> asks for a name (it suggests one, <b>🎲 Random name</b> gives another) and keeps it under <b>Your beats</b> on the Beats page, where <b>Edit</b> opens it in Learn again. <b>Add to song</b> works as on Beats.</li>
     <li>Under <b>Your song</b> is a list of its channels: <b>▶</b> plays one channel alone, <b>✕</b> takes it out of the song (Undo, or Ctrl+Z in the editor, brings it back).</li>
@@ -22712,6 +22713,7 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
     const slotsOf = { drums: ["kick", "clap", "hats"], ...Object.fromEntries(["bass", "chords", "melody", ...extraRows].map(row => [row, [row]])) };
     const rowsIn = setup => Object.keys(slotsOf).filter(row => setup.rows[row]);
     const allBars = [0, 1, 2, 3];
+    const isMuted = (setup, slot) => (setup.rows.drums.muted ?? []).includes(slot);
     const patternOf = (setup, row) => {
         const pattern = library[row].find(p => p.id === setup.rows[row].pattern);
         if (!pattern) throw new Error(`Unknown ${row} pattern "${setup.rows[row].pattern}"`);
@@ -22772,7 +22774,7 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
     }
 
     // The setup as { beat, parts } for beatSong and addBeatToSong. homePitchClass: 0-11, the key's note.
-    // soundOf(id): { instrument, pitch, name, drum, role }. only: a row or slot (such as kick) to play that alone, switched on or not.
+    // soundOf(id): { instrument, pitch, name, drum, role }. only: a row or slot (such as kick) to play that alone, switched on or not; a row leaves out its muted slots.
     function beatOf(setup, homePitchClass, soundOf, only = null) {
         const chords = chordsOf(setup, homePitchClass);
         const tune = row => melodyNotes(patternOf(setup, row), chords, scales[patternOf(setup, "chords").scale], homePitchClass);
@@ -22789,13 +22791,13 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
             riser: (slot, sound) => hitNotes(patternOf(setup, "riser"), sound.drum ? 0 : 60 + homePitchClass),
         };
         const beat = { name: "Learn", bpm: setup.bpm, key: setup.key, bars: 4, parts: [] };
-        const parts = rowsIn(setup).flatMap(row => slotsOf[row].filter(slot => only === null ? setup.rows[row].on : only === row || only === slot).map(slot => {
+        const parts = rowsIn(setup).flatMap(row => slotsOf[row].filter(slot => only === slot || !isMuted(setup, slot) && (only === null ? setup.rows[row].on : only === row)).map(slot => {
             const { id, volume } = setup.sounds[slot];
             const sound = soundOf(id);
             const part = { name: sound.name, drum: sound.drum, followsKey: !["drums", "percussion", "cymbals"].includes(row), volume: 0, notes: notesOf[row](slot, sound) };
             return { part, sound, volume };
         }));
-        if (parts.length === 0) throw new Error("Switch on at least one row");
+        if (parts.length === 0) throw new Error("Nothing to play: switch on at least one sound");
         return { beat, parts };
     }
 
@@ -22827,13 +22829,13 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         return next;
     }
 
-    return { slotsOf, extraRows, rowsIn, patternOf, beatOf, roll };
+    return { slotsOf, extraRows, rowsIn, isMuted, patternOf, beatOf, roll };
 })({ library, chordRhythms, scales, harmony });
     const balancedVolume = (function balancedVolume({ measured, level }, dbPerVolumeStep, card) {
     if (typeof card.levels[measured] !== "number") return null;
     return Math.round(card.volume + ((level[card.role] ?? Object.values(level)[0]) - card.levels[measured]) / dbPerVolumeStep);
 });
-    const { slotsOf, extraRows, rowsIn } = patternNotes;
+    const { slotsOf, extraRows, rowsIn, isMuted } = patternNotes;
     const allRows = Object.keys(slotsOf);
     const mainRows = allRows.filter(row => !extraRows.includes(row));
     // Slots played as hits, which may hold a drum-channel sound.
@@ -22993,6 +22995,12 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         byId("learn-save").textContent = edited ? "☆ Save as new beat" : "☆ Save as beat";
         byId("learn-save-changes").hidden = edited === null;
         byId("learn-save-changes").textContent = edited ? `Save changes to "${edited.name}"` : "";
+        for (const slot of slotsOf.drums) {
+            const muted = isMuted(setup, slot);
+            slotField("learn-slot-on", slot).checked = !muted;
+            const button = aloneButtons.find(b => b.dataset.only === slot);
+            for (const field of [button, ...["learn-sound", "part-fav", "learn-volume"].map(name => slotField(name, slot))]) field.classList.toggle("muted", muted);
+        }
         for (const row of allRows) {
             const box = rowElement(row);
             box.hidden = !setup.rows[row];
@@ -23029,6 +23037,18 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         showNote();
     }
 
+    // Goes on playing with the setup as it is now, or stops when nothing is left to play.
+    function replay(button, only = null) {
+        attempt(() => {
+            try {
+                play(button, songText(only));
+            } catch (e) {
+                stop();
+                throw e;
+            }
+        });
+    }
+
     // Changes a copy of the setup; what plays goes on with the change. canUndo: Undo brings the setup from before back.
     function change(edit, canUndo = false) {
         const before = setup;
@@ -23039,9 +23059,9 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         store();
         show();
         const alone = aloneButtons.find(isPlaying);
-        if (isPlaying(listen)) attempt(() => play(listen, songText()));
+        if (isPlaying(listen)) replay(listen);
         else if (alone && !setup.rows[alone.closest(".learn-row").dataset.row]) stop();
-        else if (alone) attempt(() => play(alone, songText(alone.dataset.only)));
+        else if (alone) replay(alone, alone.dataset.only);
     }
 
     function roll(only = null) {
@@ -23062,6 +23082,7 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         change(next => {
             next.bpm = lesson.bpm;
             for (const row of rowsIn(next)) Object.assign(next.rows[row], { on: lesson.rows.includes(row), locked: false });
+            next.rows.drums.muted = [];
             for (const [row, pattern] of Object.entries(lesson.patterns)) next.rows[row].pattern = pattern;
         }, true);
     }
@@ -23136,6 +23157,9 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         sounds.hidden = !sounds.hidden;
         byId("learn-drum-toggle").setAttribute("aria-expanded", String(!sounds.hidden));
     });
+    for (const slot of slotsOf.drums) slotField("learn-slot-on", slot).addEventListener("change", event => change(next => {
+        next.rows.drums.muted = slotsOf.drums.filter(other => other === slot ? !event.target.checked : isMuted(next, other));
+    }));
     byId("learn-what").addEventListener("change", store);
     byId("learn-from").addEventListener("change", () => { store(); showNote(); });
     byId("learn-bpm").addEventListener("change", event => change(next => { next.bpm = Math.max(30, Math.min(500, Math.round(Number(event.target.value)) || setup.bpm)); }));
@@ -23186,7 +23210,10 @@ const learnClient = function learnClient({ cards, tools, soundOf, soundOptions, 
         },
         beatFor,
         // A setup in words, for a saved beat's card.
-        describe: from => rowsIn(from).filter(row => from.rows[row].on).map(row => `${rowTitles[row]}: ${library[row].find(p => p.id === from.rows[row].pattern)?.name ?? "?"}`).join(", "),
+        describe: from => rowsIn(from).filter(row => from.rows[row].on).map(row => {
+            const muted = slotsOf[row].filter(slot => isMuted(from, slot));
+            return `${rowTitles[row]}: ${library[row].find(p => p.id === from.rows[row].pattern)?.name ?? "?"}${muted.length > 0 ? ` (without ${muted.join(" and ")})` : ""}`;
+        }).join(", "),
         // Puts a saved beat in the player; Undo brings back what was there.
         edit(beat) {
             if (setup === null) start();
