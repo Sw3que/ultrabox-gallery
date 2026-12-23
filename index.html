@@ -299,7 +299,8 @@
   .sound-picker-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 8px 5px 24px; }
   .sound-picker-row .name { flex: 1; }
   .sound-picker-row .tag { font-size: calc(11px * var(--text-scale, 1)); color: var(--muted); white-space: nowrap; }
-  .sound-picker-row.chosen { color: var(--accent); font-weight: 600; }
+  .sound-picker .sound-picker-row.chosen { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
+  .sound-picker .sound-picker-row.chosen:hover, .sound-picker .sound-picker-row.chosen:focus-visible { background: color-mix(in srgb, var(--gold) 28%, var(--card)); }
   .sound-picker-row.chosen::before { content: "✓"; margin-left: -16px; width: 8px; }
   .sound-picker-empty { padding: 8px; color: var(--muted); font-size: calc(13px * var(--text-scale, 1)); }
 
