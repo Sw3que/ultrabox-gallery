@@ -69,7 +69,7 @@ Already have a song? Copy its link, press **Current song** at the top and then *
 
 Make sounds of your own, starting from a basic one:
 
-1. Open **UltraBox originals** in the menu, under **Custom sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge.
+1. Open **UltraBox originals** in the menu, under **Custom sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge; one you changed is coloured and marked **✎ Edited** until you save it as your own sound or reset it.
 2. Press **✎ Create** on one you like, and **▶ Listen** in the window that opens.
 3. Change it until it sounds right, starting with **Source** at the top (see below). The **Melody** tab (**Rhythm** for drums) changes the notes it plays.
 4. Give it a name and a type, and press **Save as my sound**.
@@ -149,9 +149,10 @@ A **loop** is a short piece of music that repeats. **Make a loop**, in the menu 
 - **▶** plays one row alone. Under **Drum sounds**, the kick, the clap and the hats each have their own ▶, 🎲 (another sound) and ↶, and a checkbox to switch them off.
 - **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
 - **Why this works**, under the player, explains each pattern you hear.
-- The **lessons** at the top set up the player and list every rhythm, bassline, chord row or melody with what it does; click one to hear it.
+- The **lessons** at the top set up the player and list every rhythm, bassline, chord row or melody with what it does; click one to hear it. **More about this lesson** explains the idea and gives you something to listen for.
 - **Add an instrument** puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.
-- **Your own melodies and rhythms** are in the lists too: melodies under *My melodies* for the bass, chords, melody and most extra instruments, rhythms under **Drum sounds**. The ready-made bass and melody follow chords you made.
+- **+ Make your own**, under the ready-made patterns in a row's list, opens a grid with the notes the row plays now, to change or **Clear**. The row takes over your first change, and a playing loop goes on, so you hear it at once. **✎ Change** in the same list opens it again.
+- **Your own melodies and rhythms** are at the bottom of the lists, under *My melodies* or *My rhythms*; those for the kick, clap and hats are under **Drum sounds**. The ready-made bass and melody follow chords you made.
 - **Save to My loops** suggests a random name (🎲 gives another, or type your own) and keeps the loop under **My loops** in the menu, where **Edit** opens it here again.
 - **Add to song** puts it in the current song.
 

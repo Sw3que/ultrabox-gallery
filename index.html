@@ -469,6 +469,10 @@
   .sound-edit-foot { display: flex; justify-content: space-between; margin: 0 -20px; padding: 12px 20px 0; border-top: 1px solid var(--line); }
   /* On a phone the slider gets a line of its own, under its name and value. */
   @media (max-width: 560px) {
+    /* With two play buttons the title gets a line of its own, with the ✕. */
+    .sound-edit-head:has(.sound-edit-loop:not([hidden])) { flex-wrap: wrap; }
+    .sound-edit-head:has(.sound-edit-loop:not([hidden])) h3 { flex-basis: calc(100% - 50px); }
+    .sound-edit-head:has(.sound-edit-loop:not([hidden])) :is(.sound-edit-loop, .sound-edit-listen) { order: 1; }
     .sound-edit-row { grid-template-columns: minmax(0, 1fr) auto 1.4em; }
     .sound-edit-row > :nth-child(1) { grid-area: 1 / 1; }
     .sound-edit-row > :nth-child(3) { grid-area: 1 / 2; }
@@ -584,7 +588,8 @@
   .card[data-original] { background: none; border: 2px dashed var(--line); }
   .card[data-original].liked { border-color: var(--gold-soft); }
   .card[data-original] .create-sound { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; padding: 4px 14px; border-radius: 999px; white-space: nowrap; }
-  .card[data-original] .create-sound.edited { box-shadow: 0 0 0 3px var(--accent-soft); }
+  .card[data-original]:has(.create-sound.edited) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .card[data-original]:has(.create-sound.edited) .card-kind::after { content: "✎ Edited"; display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0; text-transform: none; }
   /* Open is only an icon here, so the row fits the card with Create in it. */
   .card[data-original] .play { background: none; border: 1px solid var(--line); color: var(--text); font-size: 0; padding: 3px 9px; line-height: 1; display: inline-flex; align-items: center; min-height: 28px; }
   .card[data-original] .play::before { content: "↗"; font-size: calc(15px * var(--text-scale, 1)); }
@@ -27189,7 +27194,7 @@
   <dialog id="sound-edit">
   <header class="sound-edit-head">
     <h3></h3>
-    <button type="button" class="sound-edit-loop" id="sound-edit-loop" data-idle="▶ With the loop" data-busy="■ Stop" title="Play the whole loop. What you change here is heard in it right away." hidden>▶ With the loop</button>
+    <button type="button" class="sound-edit-loop" id="sound-edit-loop" data-idle="▶ With the loop" data-busy="■ Stop the loop" title="Play the whole loop. What you change here is heard in it right away." hidden>▶ With the loop</button>
     <button type="button" class="sound-edit-listen" data-idle="▶ Listen" data-busy="■ Stop">▶ Listen</button>
     <button type="button" class="sound-edit-close" title="Close" aria-label="Close">✕</button>
   </header>
@@ -27279,7 +27284,7 @@
   </ul>
   <h3>Custom sound</h3>
   <ul>
-    <li><b>UltraBox originals</b> are the 202 basic sounds that come with UltraBox, on cards with a dashed edge. Press <b>✎ Create</b> on one, move the sliders, give it a name and a type, and press <b>Save as my sound</b>. The original stays as it was.</li>
+    <li><b>UltraBox originals</b> are the 202 basic sounds that come with UltraBox, on cards with a dashed edge. Press <b>✎ Create</b> on one, move the sliders, give it a name and a type, and press <b>Save as my sound</b>. The original stays as it was. A coloured card marked <b>✎ Edited</b> has changes you have not saved as a sound yet; <b>Reset all</b> in its window takes the slider changes away.</li>
     <li><b>Source</b>, at the top of the window, is what makes the tone, and differs per sound: pick a wave or a kind of noise, draw bars, or move sliders such as Bite and Spread. Click a wave to hear it at once. The waves run from soft to very bright.</li>
     <li><b>Movement</b> is what changes while a note plays, as sentences you choose: Brightness, Opens, slow, up to bright. <b>+ Add movement</b> adds one, <b>✕</b> takes one away, and the buttons beside it (Pluck, Wobble bass, Pitch drop...) are ready-made ideas to start from.</li>
     <li>Any other sound can be a start too: its <b>✎</b> window has the same form.</li>
@@ -27292,8 +27297,9 @@
     <li><b>Make a loop</b> plays drums, bass, chords and a melody together. <b>🎲 Surprise me</b> picks new notes and sounds. <b>🔓</b> locks a row you like so it stays, <b>🎲</b> changes only that row, <b>▶</b> plays only that row, and <b>↶</b> brings back what the row had before. The box before a row switches it on or off, and the number behind it sets its volume, while the loop keeps playing.</li>
     <li><b>Drum sounds</b> opens the kick, the clap and the hats. Each has its own ▶, 🎲 and ↶, and a checkbox that switches it off.</li>
     <li><b>Change</b> limits Surprise me to only the notes or only the sounds. <b>Sounds from</b> switches between your favourites and all sounds.</li>
-    <li>A <b>lesson</b> at the top sets up the player and explains every pattern of one row; click a pattern to hear it. <b>Add an instrument</b> puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.</li>
-    <li>Your own melodies are at the bottom of the lists for bass, chords and melody, under <b>My melodies</b>; your rhythms are under <b>Drum sounds</b>. The ready-made bass and melody follow chords you made. A saved loop keeps a melody as it was when you saved it.</li>
+    <li>A <b>lesson</b> at the top sets up the player and explains every pattern of one row; click a pattern to hear it, or open <b>More about this lesson</b> to read on. <b>Add an instrument</b> puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.</li>
+    <li><b>+ Make your own</b>, under the ready-made patterns in a row's list, opens a grid with the notes the row plays now, to change or <b>Clear</b>. The row takes over your first change, and a playing loop goes on, so you hear it at once. <b>✎ Change</b> in the same list opens it again.</li>
+    <li>Everything you made is at the bottom of the lists, under <b>My melodies</b> or <b>My rhythms</b>; for the kick, clap and hats under <b>Drum sounds</b>. The ready-made bass and melody follow chords you made. A saved loop keeps a melody as it was when you saved it.</li>
     <li><b>Save to My loops</b> suggests a name (<b>🎲 Random name</b> gives another) and keeps the loop under <b>My loops</b>. <b>Edit</b> there opens it in Make a loop again.</li>
     <li>On <b>Ready-made loops</b> you can switch parts on or off, pick another sound for a part, set its volume (-25 to 25) and change the tempo or key. Switching a part on or off or changing its volume does not interrupt a playing loop. <b>▶</b> plays one part alone, and <b>☆</b> beside a part's sound makes that sound a favourite.</li>
     <li><b>⧉</b> copies a part; every other ready-made loop then shows <b>Paste</b>, to mix that part into it. <b>✕</b> takes a pasted part out again.</li>
@@ -30796,7 +30802,10 @@ const soundRhythmsClient = function soundRhythmsClient({ state, save, beatTools,
             return made;
         },
         // Chooses a rhythm, or null for the ⋯ menu's pattern, and leaves the sliders in use as they are.
-        chooseOnly(id, rhythmId) { entryOf(id).chosen = rhythmId; },
+        chooseOnly(id, rhythmId) {
+            entryOf(id).chosen = rhythmId;
+            onChange(cardById(id));
+        },
         // Takes out a rhythm nothing was done with.
         remove(id, rhythmId) { entryOf(id).list = listOf(id).filter(r => r.id !== rhythmId); },
         copyOf, chosen, listOf, choose, songText, levelOf, editsOf, setEdits, savedSettings, settingsChoice, chooseSettings,
