@@ -38,7 +38,7 @@ Four words you will see everywhere:
 ### On a PC: the editor beside the gallery
 
 1. Press **Open editor here** (top right). UltraBox opens on the right side of the page.
-2. Press **Add** on any sound and choose **With its melody** (the notes you hear with Listen; **With its rhythm** on a drum) or **Sound only**. It appears as a new channel in your song, and in the channel list under **Current song** (the button next to **Sort** opens it). The button then turns into **Remove**, which takes the sound out again.
+2. Press **Add** on any sound and choose **Add with melody** (the notes you hear with Listen; **Add with rhythm** on a drum) or **Sound only**. It appears as a new channel in your song, and in the channel list under **Current song** (the button next to **Sort** opens it). The button then reads **Remove**; press it and choose **Remove from song** to take the sound out again.
 3. Made a mistake? Press **Ctrl+Z** in the editor, or **✕** next to the channel.
 4. When you are done, save your song in UltraBox with **File**, or press **Copy link** to keep the song's link.
 
@@ -50,7 +50,7 @@ Already have a song? Copy its link, press **Current song** at the top and then *
 
 1. In UltraBox, copy your song's link (**File → Copy Song URL**).
 2. In the gallery, press **Current song** at the top, then **Paste**.
-3. Press **Add** on the sounds you want, with their melody or the sound only (**Remove** takes one out again). A bar at the bottom shows what was added, with **Undo**.
+3. Press **Add** on the sounds you want, with their melody or the sound only (press **Remove** and then **Remove from song** to take one out again). A bar at the bottom shows what was added, with **Undo**.
 4. Press **Open in UltraBox** to continue with your song there.
 
 <img src="docs/phone-added.png" alt="The gallery on a phone after adding a sound" width="300">
@@ -63,7 +63,7 @@ Already have a song? Copy its link, press **Current song** at the top and then *
 - The **search box** finds sounds by name, by the songs they are used in, or by their settings (try *echo* or *supersaw*). The label in it says where it searches: the page you are on. Press **✕** on the label to search all sounds, loops and songs, or click the label to pick another page.
 - **New** appears in the menu when sounds were added since your last visit.
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
-- **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
+- **♫ → Show similar** on a sound lists the sounds whose settings are closest to it.
 
 ## Custom sound
 
@@ -119,7 +119,7 @@ Drum sounds have a second tab in that window, **Rhythm**: a grid of boxes, 4 bea
 
 - Click a box to make it loud, normal, soft or off, or drag over several. **🎲 Random** fills the grid for you.
 - **Bars** makes the rhythm 1, 2 or 4 bars long, and **Tempo** sets how fast it plays.
-- **+ New** adds another rhythm. The one you pick is what the sound plays with Listen, Add and Open, and all of them are in the sound's ⋯ menu.
+- **+ New** adds another rhythm. The one you pick is what the sound plays with Listen, Add and Open, and all of them are in the sound's ♫ menu.
 - **Save sound settings with this rhythm** keeps a copy of the sliders with it. **Sound settings** in the Sound tab lists every saved set, so you can switch between them.
 
 ### Your own melody for any other sound
@@ -136,7 +136,7 @@ Sounds that play notes, such as basses, pads and leads, have a **Melody** tab in
 ## Favourites and collections
 
 - **☆** on a sound makes it a favourite. *Favourite sounds* in the menu lists them. Songs have a ☆ too, and collect under *Favourite songs*; on a ready-made loop, ☆ puts it first when you **Sort** by *Favourites first*.
-- **⋯ → Add to collection** puts a sound in a collection: a group of sounds you pick, such as one per song you are working on. Your collections are listed in the menu under *Collections*.
+- **Add → Add to collection** puts a sound in a collection: a group of sounds you pick, such as one per song you are working on. Your collections are listed in the menu under *Collections*.
 - On a collection's page, **Rename**, **Delete** and **Share** are next to its title. **Share** copies a link that adds the collection to a friend's gallery.
 
 ## Make a loop
