@@ -65,11 +65,11 @@ Already have a song? Copy its link, press **Current song** at the top and then *
 - **Sort** shows the newest or oldest sounds first, your favourites first, or A to Z.
 - **⋯ → Show similar** on a sound lists the sounds whose settings are closest to it.
 
-## Create sound
+## Custom sound
 
 Make sounds of your own, starting from a basic one:
 
-1. Open **UltraBox originals** in the menu, under **Create sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge.
+1. Open **UltraBox originals** in the menu, under **Custom sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge.
 2. Press **✎ Create** on one you like, and **▶ Listen** in the window that opens.
 3. Move the sliders until it sounds right. The **Melody** tab (**Rhythm** for drums) changes the notes it plays.
 4. Give it a name and a type, and press **Save as my sound**.
