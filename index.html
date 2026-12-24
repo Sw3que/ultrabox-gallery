@@ -33558,6 +33558,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const instruments = new Map();
     function soundOf(id) {
         const card = cardById(id);
+        if (!card.dataset.link) throw new Error(`The sound ${id} was asked for before its link was set`);
         if (!instruments.has(id)) instruments.set(id, new beepbox.Song(card.dataset.link).toJsonObject().channels.at(-1).instruments[0]);
         return { instrument: instruments.get(id), pitch: Number(card.dataset.pitch) };
     }
@@ -33635,13 +33636,14 @@ const kindHeadingsClient = function kindHeadingsClient() {
             button.classList.toggle("in-song", inSong);
         }
     }
+    // Sets every card's data-link, which soundOf reads, so it comes before the song box, which looks up the current song's sounds at once.
+    const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: linkNow });
     const songBox = songBoxClient({ tools, siteUrl, play, stop: stopListening, isPlaying: button => playingButton === button, onChange: songText => {
         showAddButtons(songText);
         beatsView?.songChanged(songText !== null);
         learn?.songChanged(songText !== null);
     } });
     const editorPanel = editorPanelClient({ songBox, muted: settings.muted, onMutedPlay: settings.warnIfMuted });
-    const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: linkNow });
     const soundMenu = soundMenuClient({ cards, tools, soundOf: tunedSoundOf, linkOf: tunedLink, editKey: card => JSON.stringify([soundRhythms.editsOf(card.dataset.id), card.dataset.version]), fineTune: soundEdit.fineTune, play, stop: stopListening, isPlaying: button => playingButton === button, extraGainDb: soundVolume.gainDb,
         rhythms: soundRhythms, onRhythm: card => { showOwnRhythm(card); save(); }, measured: (card, songText) => soundEdit.changesLoudness(card.dataset.id) ? loudnessOf(songText) : undefined });
     // A track or beat replaces the song in the editor; the editor keeps the old one in its song recovery, but asking first avoids a surprise.
