@@ -352,14 +352,14 @@
   html::-webkit-scrollbar { display: none; }
   body { padding-right: 26px; }
   #rail { position: fixed; top: 0; right: 0; bottom: 0; width: 26px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); border-left: 1px solid var(--line); z-index: 3; cursor: pointer; }
-  #rail-thumb { position: absolute; right: 4px; width: 17px; min-height: 48px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 45%, var(--card)); cursor: grab; }
+  #rail-thumb { position: absolute; top: 0; right: 4px; will-change: transform; width: 17px; min-height: 48px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 45%, var(--card)); cursor: grab; }
   #rail:hover #rail-thumb, #rail.dragging #rail-thumb { background: var(--accent); }
   #rail.dragging, #rail.dragging #rail-thumb { cursor: grabbing; }
   aside { scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--accent) 45%, var(--card)) transparent; }
   @media (max-width: 760px) { #rail { display: none; } html { scrollbar-width: auto; } body { padding-right: 0; } }
 
 
-  html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-select: none !important; }
+  .drag-cursor { position: fixed; inset: 0; z-index: 1000; cursor: grabbing; }
 
 
   /* In the sticky search bar at the top, so it can be reached from anywhere on the page. */
@@ -32774,6 +32774,8 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const rail = document.getElementById("rail");
     const thumb = document.getElementById("rail-thumb");
     const minThumb = 48;
+    // Milliseconds between two moves of the thumb while the page scrolls: each move repaints, and one per frame made the page miss frames.
+    const thumbInterval = 32;
     let drag = null;
 
     const metrics = () => {
@@ -32782,16 +32784,27 @@ const kindHeadingsClient = function kindHeadingsClient() {
         const thumbHeight = Math.max(minThumb, track * window.innerHeight / document.documentElement.scrollHeight);
         return { track, maxScroll, thumbHeight, travel: track - thumbHeight };
     };
-    function update() {
-        const m = metrics();
-        rail.hidden = m.maxScroll <= 0;
+    // Measuring can lay out the whole page, so it happens only when a size changed. Scrolling just moves the thumb, with a transform that needs no layout.
+    let measured = null;
+    function measure() {
+        rail.hidden = document.documentElement.scrollHeight <= window.innerHeight;
         if (rail.hidden) return;
-        thumb.style.height = `${m.thumbHeight}px`;
-        thumb.style.top = `${Math.min(1, window.scrollY / m.maxScroll) * m.travel}px`;
+        measured = metrics();
+        thumb.style.height = `${measured.thumbHeight}px`;
+        moveThumb();
+    }
+    function moveThumb() {
+        if (!rail.hidden) thumb.style.transform = `translateY(${Math.min(1, window.scrollY / measured.maxScroll) * measured.travel}px)`;
     }
 
-    let pending = false;
-    const scheduleUpdate = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; update(); }); };
+    let measuring = false;
+    const scheduleMeasure = () => { if (measuring) return; measuring = true; requestAnimationFrame(() => { measuring = false; measure(); }); };
+    let moving = null;
+    function onScroll() {
+        // A thumb being dragged stays under the mouse.
+        if (drag) moveThumb();
+        else moving ??= setTimeout(() => { moving = null; moveThumb(); }, thumbInterval);
+    }
 
     thumb.addEventListener("pointerdown", event => {
         event.preventDefault();
@@ -32816,16 +32829,19 @@ const kindHeadingsClient = function kindHeadingsClient() {
         window.scrollTo({ top: Math.min(1, Math.max(0, y / m.travel)) * m.maxScroll });
     });
 
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    new ResizeObserver(scheduleUpdate).observe(document.body);
-    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    new ResizeObserver(scheduleMeasure).observe(document.body);
+    measure();
 })();
 (function dragScrollClient() {
     // Moving less than this many pixels is still a click.
     const threshold = 6;
     const interactive = "button, a, input, select, textarea, label, summary, audio, video, iframe, [contenteditable], [role=slider], .melody-area, .source-bars, #rail";
     let drag = null;
+    // Lies over the page during a drag to show the grabbing hand. A class on <html> would restyle all ~100,000 elements: a freeze of about 150 ms.
+    const cursorCover = document.createElement("div");
+    cursorCover.className = "drag-cursor";
     // Momentum: below this speed (pixels per millisecond) a release just stops; the slide loses this share of its speed every 16 ms.
     const minFlick = 0.6;
     const maxFlick = 6;
@@ -32862,7 +32878,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
         slide = null;
         if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest(interactive) || onText(event.clientX, event.clientY)) return;
         const scroller = scrollerOf(event.target);
-        drag = { scroller, startX: event.clientX, startY: event.clientY, startTop: scroller.scrollTop, moving: false, samples: [] };
+        drag = { scroller, pressed: event.target, startX: event.clientX, startY: event.clientY, startTop: scroller.scrollTop, moving: false, samples: [] };
     });
 
     document.addEventListener("pointermove", event => {
@@ -32871,7 +32887,8 @@ const kindHeadingsClient = function kindHeadingsClient() {
         if (!drag.moving) {
             if (Math.hypot(event.clientX - drag.startX, dy) < threshold) return;
             drag.moving = true;
-            document.documentElement.classList.add("drag-scrolling");
+            // An open window (<dialog>) lies above everything outside it.
+            (drag.pressed.closest("dialog") ?? document.body).append(cursorCover);
             window.getSelection().removeAllRanges();
         }
         drag.scroller.scrollTop = drag.startTop - dy;
@@ -32909,7 +32926,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
         if (drag?.moving) {
             const speed = releaseSpeed(drag.samples);
             if (Math.abs(speed) >= minFlick) glide(drag.scroller, speed);
-            document.documentElement.classList.remove("drag-scrolling");
+            cursorCover.remove();
             // The click that follows a drag must not open or toggle whatever was under the pointer.
             window.addEventListener("click", swallowClick, { capture: true, once: true });
             setTimeout(() => window.removeEventListener("click", swallowClick, { capture: true }), 0);
@@ -32920,6 +32937,8 @@ const kindHeadingsClient = function kindHeadingsClient() {
     document.addEventListener("pointerup", endDrag);
     document.addEventListener("pointercancel", endDrag);
     document.addEventListener("wheel", () => { slide = null; }, { passive: true });
+    // A press that can become a drag selects no text.
+    document.addEventListener("selectstart", event => { if (drag) event.preventDefault(); });
     // Stops the browser's own drag of images or selected text from taking over.
     document.addEventListener("dragstart", event => { if (drag) event.preventDefault(); });
 })();
