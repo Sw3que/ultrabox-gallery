@@ -150,7 +150,7 @@ A **loop** is a short piece of music that repeats. **Make a loop**, in the menu 
 
 *Ready-made loops* in the menu holds short pieces with drums, bass and sometimes chords or a melody, to use as they are or change. **Sort** shows the newest first, your favourites first, or A to Z.
 
-- Tick a part on or off, pick another sound for it, or change its volume.
+- Tick a part on or off (a playing loop keeps going), pick another sound for it, or change its volume.
 - **☆** beside a part's sound makes that sound a favourite; **☆** beside the loop's name makes the loop one.
 - **▶** plays one part alone. **⧉** copies a part so you can paste it into another ready-made loop.
 - Change **Tempo** (how fast it plays) and **Key** (the musical note the loop is built on).
