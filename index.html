@@ -471,6 +471,31 @@
   }
   .sound-edit-done { border-color: var(--accent); }
 
+  .sound-edit-group h4 .source-kind { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  .sound-edit-row.widget-row { grid-template-columns: minmax(0, 1fr) 1.4em; }
+  .sound-edit-row.widget-row > span { grid-area: 1 / 1; }
+  .sound-edit-row.widget-row > .row-reset { grid-area: 1 / 2; }
+  .sound-edit-row.widget-row > .source-widget { grid-area: 2 / 1 / auto / -1; min-width: 0; }
+  .source-widget select { width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
+  .wave-now { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 6px 12px; background: var(--bg); }
+  .wave-now::after { content: "▾"; margin-left: auto; color: var(--muted); }
+  .wave-now[aria-expanded=true]::after { content: "▴"; }
+  .wave-list { margin-top: 8px; max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px 10px; background: var(--bg); }
+  .wave-list[hidden] { display: none; }
+  .wave-list h5 { margin: 10px 0 6px; font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); font-weight: 600; }
+  .wave-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .wave-tiles button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: calc(12px * var(--text-scale, 1)); min-width: 0; overflow-wrap: anywhere; }
+  .wave-tiles button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
+  .wave-picture { width: 56px; height: 26px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+  .source-bars { display: flex; gap: 2px; height: 96px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); touch-action: none; cursor: crosshair; user-select: none; }
+  .source-bars:focus-visible { outline: 2px solid var(--accent); }
+  .source-bar { flex: 1; min-width: 0; position: relative; }
+  .source-bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: var(--from, 0%); height: var(--size, 0%); min-height: 1px; background: var(--accent); border-radius: 2px; }
+  .source-bars:focus-visible .source-bar.at { background: var(--accent-soft); }
+  .source-bar-ends { display: flex; justify-content: space-between; font-size: calc(11px * var(--text-scale, 1)); color: var(--muted); }
+  .source-shapes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); }
+  .source-shapes button { padding: 2px 10px; border-radius: 999px; font-size: calc(12px * var(--text-scale, 1)); }
+
 
   .sound-rhythm { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
   .sound-rhythm[hidden] { display: none; }
@@ -540,7 +565,7 @@
   .card[data-own] .card-kind { color: var(--accent); }
   .save-sound { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 16px; padding: 10px 12px; border: 1px solid var(--accent-soft); border-radius: 10px; font-size: calc(13px * var(--text-scale, 1)); }
   /* Stays in view while the sliders above it scroll. */
-  @media (min-width: 561px) and (min-height: 600px) { .save-sound { position: sticky; bottom: -8px; background: var(--card); z-index: 1; } }
+  @media (min-width: 561px) and (min-height: 600px) { .save-sound { position: sticky; bottom: -8px; background: var(--card); box-shadow: 0 12px 0 var(--card); z-index: 1; } }
   .save-sound h4 { flex: 1 1 100%; margin: 0; font-size: calc(13px * var(--text-scale, 1)); color: var(--text); }
   .save-sound label { display: flex; align-items: center; gap: 6px; }
   .save-sound label:first-of-type { flex: 1 1 200px; }
@@ -27209,7 +27234,7 @@
   </ul>
   <h3>Changing a sound</h3>
   <ul>
-    <li><b>✎</b> on a sound opens its edit window, with sliders for brightness, bass, start, tail, room, echo, width, grit, left/right and pitch. Hover over a slider to read what it does.</li>
+    <li><b>✎</b> on a sound opens its edit window, where you change what makes the tone (<b>Source</b>), brightness, bass, start, tail, room, echo, width, grit, left/right and pitch. Hover over a slider to read what it does.</li>
     <li>Press <b>▶ Listen</b> there and move the sliders: you hear each change while it plays. Your edits are kept for Listen, Add and Open. A coloured ✎ means the sound is edited.</li>
     <li><b>↺</b> undoes one slider, and <b>Reset all</b> brings back the sound as it was.</li>
     <li>Listen plays exactly what you set. A song in UltraBox can sometimes only hold a value close to it; the slider then shows that value after <b>in UltraBox:</b>.</li>
@@ -27222,6 +27247,7 @@
   <h3>Custom sound</h3>
   <ul>
     <li><b>UltraBox originals</b> are the 202 basic sounds that come with UltraBox, on cards with a dashed edge. Press <b>✎ Create</b> on one, move the sliders, give it a name and a type, and press <b>Save as my sound</b>. The original stays as it was.</li>
+    <li><b>Source</b>, at the top of the window, is what makes the tone, and differs per sound: pick a wave or a kind of noise, draw bars, or move sliders such as Bite and Spread. Click a wave to hear it at once. The waves run from soft to very bright.</li>
     <li>Any other sound can be a start too: its <b>✎</b> window has the same form.</li>
     <li>Your sound gets its own card under <b>My sounds</b>, with a coloured edge. It is also in All sounds, under its type, and in the sound lists of loops and songs. <b>Save changes</b> in its ✎ window keeps new settings, a new name or another type.</li>
     <li>Originals stay out of All sounds. One you mark with ☆ also shows in Favourite sounds and in the sound lists. <b>Imported sounds</b> is still empty.</li>
@@ -28774,7 +28800,7 @@ const editorPanelClient = function editorPanelClient({ songBox, muted, onMutedPl
         },
     };
 };
-const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf, editKey, fineTune, play, stop, isPlaying, extraGainDb, rhythms, onRhythm }) {
+const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf, editKey, fineTune, play, stop, isPlaying, extraGainDb, rhythms, onRhythm, measured }) {
     const storageKey = "ultrabox-gallery-patterns";
     const names = Object.fromEntries(Object.entries({"pitched":[["original","Original"],["note","One note"],["melody","Melody"],["chord","Chord"]],"drum":[["original","Original"],["hit","One hit"],["beat","Every beat"],["groove","Groove"]]}).map(([kind, list]) => [kind, Object.fromEntries(list)]));
     const patternSong = function patternSong(tools, sound, pattern) {
@@ -28815,9 +28841,10 @@ const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf
         const pattern = patternOf(card);
         const levels = levelsOf(card);
         // An own rhythm or melody was never measured; its loudness is close to the ready-made ones'.
-        const level = own ? rhythms.levelOf(card, levels) : levels[pattern];
+        const text = own ? rhythms.songText(card) : songText(card, pattern);
+        const level = measured(card, text) ?? (own ? rhythms.levelOf(card, levels) : levels[pattern]);
         const gainDb = (typeof level === "number" ? Math.min(maxLift, targetLoudness - level) : 0) + extraGainDb(card);
-        return { text: own ? rhythms.songText(card) : songText(card, pattern), gainDb, fineTune: instrument => fineTune(card.dataset.id, instrument) };
+        return { text, gainDb, fineTune: instrument => fineTune(card.dataset.id, instrument) };
     }
 
     function playPreview(card) {
@@ -28902,6 +28929,8 @@ const soundMenuClient = function soundMenuClient({ cards, tools, soundOf, linkOf
         menuSong: card => songText(card, patternOf(card)),
         menuName: card => names[kindOf(card)][patternOf(card)],
         refresh: card => showChoice([card]),
+        // The songs of all the patterns in this menu: { [pattern id]: song text }.
+        songTexts: card => Object.fromEntries(Object.keys(names[kindOf(card)]).map(pattern => [pattern, songText(card, pattern)])),
     };
 };
 const soundVolumeClient = function soundVolumeClient({ cards, state, save, soundOf, isPlaying, synth, baseLink }) {
@@ -29042,8 +29071,215 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
     // A value may lie between UltraBox's steps: set rounds it to the nearest, fine(live, value) puts the exact one on the synth's instrument.
     // wholeSteps: the slider has only UltraBox's own steps.
     // exact: set needs no rounding worth telling. steps: how many positions the slider has (100 unless given).
+    // widget: a control that is not a slider or a list of choices draws itself (sound-source.mjs).
     // applies(instrument, drum) leaves a control out of a sound it does not fit; off(instrument) greys it out (echo timing without echo).
+    const source = (function soundSourceControls() {
+    const C = beepbox.Config;
+    const { waves, noises, doublings } = {"waves":[{"title":"Basic","waves":[{"name":"sine","label":"Sine","hint":"one pure tone, the softest"},{"name":"triangle","label":"Triangle","hint":"soft, a little hollow"},{"name":"rounded","label":"Rounded","hint":"soft and full"},{"name":"square","label":"Square","hint":"hollow, like an old game console"},{"name":"1/4 pulse","label":"1/4 pulse","hint":"thinner than a square"},{"name":"1/8 pulse","label":"1/8 pulse","hint":"thin and nasal"},{"name":"sawtooth","label":"Sawtooth","hint":"full and buzzy, the usual start for basses and leads"},{"name":"double saw","label":"Double saw","hint":"brighter and buzzier than a sawtooth"}]},{"title":"Soft","waves":[{"name":"modbox sine","label":"Sine 2"},{"name":"trapezoid","label":"Trapezoid"},{"name":"modbox flatline","label":"Flatline"},{"name":"harp","label":"Harp"},{"name":"flute","label":"Flute"},{"name":"sandbox double sine","label":"Double sine"},{"name":"zefbox deep sawtooth","label":"Deep sawtooth"},{"name":"soft clarinet","label":"Soft clarinet"},{"name":"todbox beta banana wave","label":"Beta banana wave"},{"name":"modbox brass","label":"Brass"},{"name":"zefbox semi-square","label":"Semi-square"},{"name":"sandbox deep square","label":"Deep square"},{"name":"zefbox deep square","label":"Deep square 2"}]},{"title":"Medium","waves":[{"name":"sharp clarinet","label":"Sharp clarinet"},{"name":"pan flute","label":"Pan flute"},{"name":"modbox piccolo","label":"Piccolo"},{"name":"todbox slap bass","label":"Slap bass"},{"name":"modbox squaretooth","label":"Squaretooth"},{"name":"sandbox nes pulse","label":"Nes pulse"},{"name":"alto sax","label":"Alto sax"},{"name":"modbox guitar","label":"Guitar"},{"name":"todbox 1/3 pulse","label":"1/3 pulse"},{"name":"haileybox test1","label":"Test1"},{"name":"zefbox deep pulse","label":"Deep pulse"},{"name":"wackybox buzz wave","label":"Buzz wave"},{"name":"modbox curved sawtooth","label":"Curved sawtooth"},{"name":"zefbox squaretal","label":"Squaretal"},{"name":"bassoon","label":"Bassoon"},{"name":"modbox pnryshk a (u5)","label":"Pnryshk a (u5)"},{"name":"sandbox shrill pulse","label":"Shrill pulse"},{"name":"modbox sax","label":"Sax"},{"name":"todbox 1/5 pulse","label":"1/5 pulse"},{"name":"modbox viola","label":"Viola"},{"name":"nerdbox unnamed 1","label":"Unnamed 1"},{"name":"todbox accordian","label":"Accordian"},{"name":"modbox sunsoft bass","label":"Sunsoft bass"},{"name":"trumpet","label":"Trumpet"},{"name":"sandbox contrabass","label":"Contrabass"},{"name":"modbox ramp pulse","label":"Ramp pulse"},{"name":"sandbox r-sawtooth","label":"R-sawtooth"},{"name":"modbox lyre","label":"Lyre"},{"name":"nerdbox unnamed 2","label":"Unnamed 2"},{"name":"double pulse","label":"Double pulse"},{"name":"brucebox pokey 5step bass","label":"Pokey 5step bass"}]},{"title":"Bright","waves":[{"name":"zefbox pulse","label":"Pulse"},{"name":"zefbox saw wide","label":"Saw wide"},{"name":"modbox acoustic bass","label":"Acoustic bass"},{"name":"zefbox deep sawtal","label":"Deep sawtal"},{"name":"sandbox shrill lute","label":"Shrill lute"},{"name":"zefbox saw narrow","label":"Saw narrow"},{"name":"zefbox triple pulse","label":"Triple pulse"},{"name":"modbox 10% pulse","label":"10% pulse"},{"name":"sandbox double bass","label":"Double bass"},{"name":"spiky","label":"Spiky"},{"name":"brucebox isolated spiky","label":"Isolated spiky"},{"name":"modbox loud pulse","label":"Loud pulse"},{"name":"sandbox shrill bass","label":"Shrill bass"},{"name":"sandbox bassoon","label":"Bassoon 2"},{"name":"brucebox pokey 4bit lfsr","label":"Pokey 4bit lfsr"},{"name":"modbox atari pulse","label":"Atari pulse"},{"name":"modbox atari bass","label":"Atari bass"},{"name":"organ","label":"Organ"},{"name":"sandbox recorder","label":"Recorder"},{"name":"todbox beta test wave","label":"Beta test wave"}]},{"title":"Very bright, can be harsh","waves":[{"name":"todbox harsh wave","label":"Harsh wave"},{"name":"sandbox narrow saw","label":"Narrow saw"},{"name":"ultrabox shortened od guitar","label":"Shortened od guitar"},{"name":"zefbox sawtal","label":"Sawtal"},{"name":"electric guitar","label":"Electric guitar"},{"name":"sandbox euphonium","label":"Euphonium"},{"name":"todbox beta real snare","label":"Beta real snare"},{"name":"zefbox high pulse","label":"High pulse"},{"name":"modbox pnryshk b (riff)","label":"Pnryshk b (riff)"},{"name":"sandbox saw bass","label":"Saw bass"},{"name":"glitch","label":"Glitch"},{"name":"wackybox guitar string","label":"Guitar string"},{"name":"sandbox ring pulse","label":"Ring pulse"},{"name":"wackybox intense","label":"Intense"},{"name":"modbox 1% pulse","label":"1% pulse"}]}],"noises":[{"name":"retro","hint":"old game console"},{"name":"white","hint":"an even hiss"},{"name":"clang","hint":null},{"name":"buzz","hint":null},{"name":"hollow","hint":"airy"},{"name":"shine","hint":null},{"name":"deep","hint":"low and dark"},{"name":"cutter","hint":null},{"name":"metallic","hint":"rings like metal"},{"name":"static","hint":"rough"},{"name":"1-bit white","hint":null},{"name":"1-bit metallic","hint":null},{"name":"crackling","hint":"crackles"},{"name":"pink","hint":"a softer hiss"},{"name":"brownian","hint":"a deep rumble"}],"doublings":[{"name":"none","hint":"one voice","common":true},{"name":"shimmer","hint":"a little wider","common":true},{"name":"hum","hint":"wide","common":true},{"name":"honky tonk","hint":"wide and a bit out of tune","common":true},{"name":"dissonant","hint":"clearly out of tune","common":true},{"name":"fifth","hint":"two notes: the played one and 7 semitones higher","common":true},{"name":"octave","hint":"two notes: the played one and 12 semitones higher","common":true},{"name":"bowed","hint":"a little wider","common":false},{"name":"piano","hint":"barely thicker","common":false},{"name":"warbled","hint":"clearly out of tune","common":false},{"name":"hecking gosh","hint":"two notes: 12.25 semitones lower and 0.25 semitones higher","common":false},{"name":"spinner","hint":"a little wider","common":false},{"name":"detune","hint":"0.25 semitones higher","common":false},{"name":"rising","hint":"two notes: 0.3 semitones lower and 1.7 semitones higher","common":false},{"name":"vibrate","hint":"two notes: 3.5 semitones higher and 10.5 semitones higher","common":false},{"name":"fourths","hint":"two notes: the played one and 8 semitones higher","common":false},{"name":"bass","hint":"7 semitones lower","common":false},{"name":"dirty","hint":"barely thicker","common":false},{"name":"stationary","hint":"two notes: 3.5 semitones lower and 3.5 semitones higher","common":false},{"name":"recurve","hint":"barely thicker","common":false},{"name":"voiced","hint":"two notes: 9.5 semitones lower and 9.5 semitones higher","common":false},{"name":"fluctuate","hint":"two notes: 12 semitones lower and 12 semitones higher","common":false},{"name":"thin","hint":"50 semitones higher","common":false},{"name":"inject","hint":"two notes: 5.6 semitones lower and 6.4 semitones higher","common":false},{"name":"askewed","hint":"barely thicker","common":false},{"name":"resonance","hint":"barely thicker","common":false},{"name":"FART","hint":"two notes: 18 semitones lower and 8 semitones higher","common":false}]};
+    const group = "Source";
+    const isType = (...types) => i => types.includes(i.type);
+    const kinds = { chip: "a wave that repeats", "custom chip": "a wave you draw", noise: "noise", supersaw: "seven saw waves together", PWM: "a pulse wave", harmonics: "overtones you draw", "Picked String": "a plucked string",
+        spectrum: "noise you draw", FM: "waves that bend each other (FM)", FM6op: "waves that bend each other (FM)" };
+
+    const element = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text, ...(tag === "button" ? { type: "button" } : {}) });
+
+    // A slider that moves in UltraBox's own steps, 0 to top. key is a percentage in the instrument.
+    const percentSteps = (key, top) => ({ min: () => 0, max: () => top, wholeSteps: true, steps: top, get: i => Math.round(top * i[key] / 100), set: (i, v) => { i[key] = Math.round(100 * v / top); } });
+
+    function wavePicture(name) {
+        const steps = Array.from(C.rawRawChipWaves.find(wave => wave.name === name).samples).slice(0, -1);
+        const top = Math.max(...steps.map(Math.abs));
+        // A long recording-like wave has more steps than the picture has pixels.
+        const shown = steps.length > 128 ? Array.from({ length: 128 }, (_, i) => steps[Math.floor(i * steps.length / 128)]) : steps;
+        const y = value => (13 - 11 * value / top).toFixed(1);
+        const path = shown.map((value, i) => `${i === 0 ? "M" : "L"}${(56 * i / shown.length).toFixed(1)} ${y(value)}H${(56 * (i + 1) / shown.length).toFixed(1)}`).join("");
+        return `<svg class="wave-picture" viewBox="0 0 56 26" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
+    const labelOf = name => waves.flatMap(({ waves }) => waves).find(wave => wave.name === name).label;
+
+    const wavePicker = {
+        html: () => `<button type="button" class="wave-now" aria-expanded="false" title="Choose another wave"></button><div class="wave-list" hidden></div>`,
+        connect(box, { set, keep, hear }) {
+            const now = box.querySelector(".wave-now");
+            const list = box.querySelector(".wave-list");
+            now.addEventListener("click", () => {
+                list.hidden = !list.hidden;
+                now.setAttribute("aria-expanded", String(!list.hidden));
+                if (list.hidden || list.childElementCount > 0) return;
+                for (const { title, waves: inGroup } of waves) {
+                    const tiles = element("div", "wave-tiles");
+                    tiles.append(...inGroup.map(({ name, label, hint }) => {
+                        const tile = element("button", "wave-tile");
+                        tile.dataset.wave = name;
+                        tile.title = [hint, `In UltraBox: ${name}`].filter(Boolean).join(". ");
+                        tile.innerHTML = wavePicture(name);
+                        tile.append(label);
+                        tile.addEventListener("click", () => { set(name); keep(); hear(); });
+                        return tile;
+                    }));
+                    list.append(element("h5", "", title), tiles);
+                }
+                wavePicker.mark(box);
+            });
+        },
+        mark(box) { for (const tile of box.querySelectorAll(".wave-tile")) tile.setAttribute("aria-pressed", String(tile.dataset.wave === box.dataset.value)); },
+        draw(box, value) {
+            box.dataset.value = value;
+            const now = box.querySelector(".wave-now");
+            now.innerHTML = wavePicture(value);
+            now.append(labelOf(value));
+            wavePicker.mark(box);
+        },
+    };
+
+    // groups: [[title, [{ name, hint }]]]; a sound's own value that is not in the list (a custom doubling) is not offered such a control.
+    const listPicker = (groups, startsListen) => ({
+        html: () => `<select></select>`,
+        connect(box, { set, keep, hear }) {
+            const select = box.querySelector("select");
+            select.append(...groups.map(([title, options]) => {
+                const optgroup = element("optgroup", "");
+                optgroup.label = title;
+                optgroup.append(...options.map(({ name, hint }) => new Option(`${name === "none" ? "Off" : name[0].toUpperCase() + name.slice(1)}${hint ? ` · ${hint}` : ""}`, name)));
+                return optgroup;
+            }));
+            select.addEventListener("change", () => { set(select.value); keep(); if (startsListen) hear(); });
+        },
+        draw(box, value) { box.querySelector("select").value = value; },
+    });
+
+    // Bars to draw with the mouse or a finger, or with the arrow keys. low: the lowest value (0, or below it for a wave around a middle line).
+    // shapes: [[name, values]] to start from.
+    const barEditor = ({ count, low = 0, high, ends, shapes, label }) => ({
+        html: () => `<div class="source-bars" tabindex="0" role="application" aria-label="${label}. Arrow keys left and right pick a bar, up and down change it.">${`<span class="source-bar"></span>`.repeat(count)}</div>
+            <div class="source-bar-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>
+            <div class="source-shapes">Start from ${shapes.map(([name], k) => `<button type="button" data-shape="${k}">${name}</button>`).join("")}</div>`,
+        connect(box, { set, keep }) {
+            const area = box.querySelector(".source-bars");
+            let last = null;
+            let at = 0;
+            const values = () => JSON.parse(box.dataset.value);
+            const clamped = value => Math.max(low, Math.min(high, value));
+            const place = event => {
+                const inside = area.getBoundingClientRect();
+                const x = (event.clientX - inside.left - 5) / (inside.width - 10), y = (event.clientY - inside.top - 5) / (inside.height - 10);
+                return { bar: Math.max(0, Math.min(count - 1, Math.floor(x * count))), value: clamped(Math.round(high - y * (high - low))) };
+            };
+            // A fast stroke skips bars; those in between follow the line it made.
+            function paint(to) {
+                const next = values();
+                const from = last ?? to;
+                const length = Math.abs(to.bar - from.bar);
+                for (let step = 0; step <= length; step++) {
+                    const share = length === 0 ? 1 : step / length;
+                    next[from.bar + Math.sign(to.bar - from.bar) * step] = Math.round(from.value + (to.value - from.value) * share);
+                }
+                last = to;
+                if (JSON.stringify(next) !== box.dataset.value) set(next);
+            }
+            area.addEventListener("pointerdown", event => {
+                if (event.button !== 0) return;
+                area.setPointerCapture(event.pointerId);
+                last = null;
+                paint(place(event));
+            });
+            area.addEventListener("pointermove", event => { if (last) paint(place(event)); });
+            const end = () => { if (last) { last = null; keep(); } };
+            area.addEventListener("pointerup", end);
+            area.addEventListener("pointercancel", end);
+            const showAt = () => area.querySelectorAll(".source-bar").forEach((bar, i) => bar.classList.toggle("at", i === at));
+            area.addEventListener("focus", showAt);
+            area.addEventListener("keydown", event => {
+                const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+                if (!move) return;
+                event.preventDefault();
+                at = Math.max(0, Math.min(count - 1, at + move[0]));
+                showAt();
+                if (move[1] === 0) return;
+                const next = values();
+                next[at] = clamped(next[at] + move[1]);
+                set(next);
+                keep();
+            });
+            for (const button of box.querySelectorAll("[data-shape]")) button.addEventListener("click", () => { set(shapes[button.dataset.shape][1]); keep(); });
+        },
+        draw(box, value) {
+            box.dataset.value = JSON.stringify(value);
+            const share = v => 100 * (v - low) / (high - low);
+            box.querySelectorAll(".source-bar").forEach((bar, i) => {
+                bar.style.setProperty("--from", `${Math.min(share(0), share(value[i]))}%`);
+                bar.style.setProperty("--size", `${Math.abs(share(value[i]) - share(0))}%`);
+            });
+        },
+    });
+    // The bars are saved as percentages of UltraBox's 7 steps.
+    const barSteps = (key, top) => ({ get: i => i[key].map(value => Math.round(top * value / 100)), set: (i, values) => { i[key] = values.map(value => Math.round(100 * value / top)); } });
+    const filled = (count, valueAt) => Array.from({ length: count }, (_, i) => Math.max(0, Math.min(7, Math.round(valueAt(i)))));
+    // One step of a bar is about half as loud, so 7 - log2(overtone) falls like a saw wave's overtones.
+    const overtones = count => [
+        ["One tone", filled(count, i => i === 0 ? 7 : 0)],
+        ["Hollow", filled(count, i => i % 2 === 0 ? 7 - Math.log2(i + 1) : 0)],
+        ["Organ", filled(count, i => Number.isInteger(Math.log2(i + 1)) ? 7 - Math.log2(i + 1) / 2 : 0)],
+        ["Full", filled(count, i => 7 - Math.log2(i + 1))],
+    ];
+    const noiseShapes = count => [
+        ["Low", filled(count, i => 7 - 14 * i / count)],
+        ["Middle", filled(count, i => 7 - 18 * Math.abs(i / count - 0.45))],
+        ["High", filled(count, i => 14 * i / count - 7)],
+        ["Everything", filled(count, () => 5)],
+    ];
+    const drawnWaves = [["Sine", i => Math.sin(2 * Math.PI * i / 64)], ["Triangle", i => 1 - Math.abs((i / 16 + 3) % 4 - 2)], ["Saw", i => 1 - i / 31.5], ["Square", i => i < 32 ? 1 : -1]]
+        .map(([name, at]) => [name, Array.from({ length: 64 }, (_, i) => Math.round(24 * at(i)))]);
+
+    // The part of an FM sound's operators that only bends the others, after the ones that are heard.
+    function benders(i) {
+        const algorithm = i.customAlgorithm ?? (i.type === "FM" ? C.algorithms : C.algorithms6Op).find(({ name }) => name === i.algorithm);
+        return i.operators.slice(algorithm.carrierCount);
+    }
+
     const controls = [
+        { key: "wave", label: "Wave", tip: "The shape that repeats for every note. It decides the basic colour of the sound: round shapes are soft, sharp corners are bright and buzzy.",
+          applies: i => i.type === "chip" && !i.isUsingAdvancedLoopControls, get: i => i.wave, widget: wavePicker,
+          set: (i, name) => { i.wave = name; i.chipWaveLoopEnd = C.rawRawChipWaves.find(wave => wave.name === name).samples.length - 1; } },
+        { key: "drawnWave", label: "Wave", tip: "The shape that repeats for every note. Smooth lines sound soft; sharp jumps sound bright and buzzy.",
+          applies: isType("custom chip"), get: i => Array.from({ length: 64 }, (_, k) => i.customChipWave[k]), set: (i, values) => { i.customChipWave = values; },
+          widget: barEditor({ count: 64, low: -24, high: 24, ends: ["Start of the wave", "End"], shapes: drawnWaves, label: "Wave" }) },
+        { key: "noise", label: "Noise", tip: "The kind of hiss. Drums such as hats, claps and snares are mostly noise.",
+          applies: isType("noise"), get: i => i.wave, set: (i, name) => { i.wave = name; }, widget: listPicker([["Noise", noises]], true) },
+        { key: "overtones", label: "Overtones", tip: "A note is one tone with quieter, higher tones on top. The first bar is the note itself, each next bar a higher tone. More bars on the right sound brighter.",
+          applies: isType("harmonics", "Picked String"), ...barSteps("harmonics", C.harmonicsMax),
+          widget: barEditor({ count: C.harmonicsControlPoints, high: C.harmonicsMax, ends: ["The note", "Higher tones"], shapes: overtones(C.harmonicsControlPoints), label: "Overtones" }) },
+        { key: "spectrum", label: "Frequencies", tip: "Which parts of the noise you hear, from low on the left to high on the right.",
+          applies: isType("spectrum"), ...barSteps("spectrum", C.spectrumMax),
+          widget: barEditor({ count: C.spectrumControlPoints, high: C.spectrumMax, ends: ["Low", "High"], shapes: noiseShapes(C.spectrumControlPoints), label: "Frequencies" }) },
+        { key: "ring", label: "Ring", ends: ["Short", "Long"], tip: "How long the string keeps sounding after it is plucked.",
+          applies: isType("Picked String"), ...percentSteps("stringSustain", C.stringSustainRange - 1), show: v => `${Math.round(100 * v / (C.stringSustainRange - 1))}%` },
+        { key: "layers", label: "Layers", ends: ["One saw", "All seven"], tip: "How loud the six extra saw waves are beside the first. More makes it bigger and fuller. In UltraBox: Dynamism.",
+          applies: isType("supersaw"), ...percentSteps("dynamism", C.supersawDynamismMax), show: v => v === 0 ? "one saw" : `${Math.round(100 * v / C.supersawDynamismMax)}%` },
+        { key: "spread", label: "Spread", ends: ["In tune", "Far apart"], tip: "How far the saw waves are out of tune with each other. A little shimmers, half is wide, near the end it sounds sour and screechy.",
+          applies: isType("supersaw"), off: i => i.dynamism === 0, ...percentSteps("spread", C.supersawSpreadMax), show: v => `${Math.round(100 * v / C.supersawSpreadMax)}%` },
+        { key: "sawPulse", label: "Saw or pulse", ends: ["Saw", "Pulse"], tip: "Changes the waves from saws (full and buzzy) to pulses (hollow).",
+          applies: isType("supersaw"), ...percentSteps("shape", C.supersawShapeMax), show: v => v === 0 ? "saw" : v === C.supersawShapeMax ? "pulse" : `${Math.round(100 * v / C.supersawShapeMax)}% pulse` },
+        { key: "pulseWidth", label: "Pulse width", ends: ["Thin", "Full"], tip: "How long the wave stays up compared to down. Thin pulses sound nasal; the full one is a square wave, round and hollow.",
+          applies: isType("PWM", "supersaw"), off: i => i.type === "supersaw" && i.shape === 0, exact: true,
+          min: () => 1, max: () => C.pulseWidthRange, steps: 2 * (C.pulseWidthRange - 1), get: i => i.pulseWidth - (i.decimalOffset ?? 0) / 100,
+          // UltraBox keeps a whole number and how many hundredths to take off it.
+          set: (i, v) => { i.pulseWidth = Math.ceil(v); i.decimalOffset = Math.round(100 * (Math.ceil(v) - v)); }, show: v => `${+v.toFixed(2)}%` },
+        { key: "bite", label: "Bite", ends: ["Plain", "Metallic"], tip: "How strongly the waves bend each other. Less is soft and round like an electric piano; more is bright, then metallic. 100% is this sound's own amount.",
+          applies: i => /^FM/.test(i.type) && benders(i).some(operator => operator.amplitude > 0), exact: true, min: () => 0, max: () => 200, steps: 40, get: () => 100,
+          set: (i, v) => { for (const operator of benders(i)) operator.amplitude = Math.min(C.operatorAmplitudeMax, Math.round(operator.amplitude * v / 100)); }, show: v => `${Math.round(v)}%` },
+        { key: "roughness", label: "Roughness", ends: ["Smooth", "Noisy"], tip: "Feeds the tone back into itself. A little adds a buzz; a lot turns into noise. In UltraBox: Feedback volume.",
+          applies: isType("FM", "FM6op"), min: () => 0, max: () => C.operatorAmplitudeMax, wholeSteps: true, steps: C.operatorAmplitudeMax,
+          get: i => i.feedbackAmplitude, set: (i, v) => { i.feedbackAmplitude = v; }, show: v => v === 0 ? "off" : `${Math.round(100 * v / C.operatorAmplitudeMax)}%` },
+        { key: "doubling", label: "Doubling", tip: "Plays a second copy of the tone, a little out of tune or at another note. It makes a sound wider and thicker. In UltraBox: Unison.",
+          applies: i => i.unison !== undefined && i.unison !== "custom", get: i => i.unison, set: (i, name) => { i.unison = name; },
+          widget: listPicker([["Most used", doublings.filter(({ common }) => common)], ["More", doublings.filter(({ common }) => !common)]], false) },
+    ].map(control => ({ group, ...control }));
+
+    return { controls, kindOf: i => kinds[i.type] ?? null };
+})();
+    const controls = [
+        ...source.controls,
         { key: "brightness", group: "Tone", label: "Brightness", ends: ["Darker", "Brighter"],
           tip: "Cuts the high frequencies (a low-pass filter). Turn it down if the sound is harsh, fizzy or too sharp; all the way up lets everything through.",
           min: () => 0, max: i => i.eqFilterType ? 10 : C.filterFreqRange,
@@ -29186,7 +29422,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const edited = instrumentOf(id, original);
         for (const { control, row, input, output, stored, reset } of rows) {
             const value = editsOf(id)[control.key] ?? control.get(original);
-            input.value = control.choices ? value : positionOf(control, original, value);
+            if (control.widget) control.widget.draw(row.querySelector(".source-widget"), value);
+            else input.value = control.choices ? value : positionOf(control, original, value);
             if (output) {
                 output.textContent = control.show(value, edited);
                 const inUltraBox = control.show(control.exact ? value : Math.round(value), edited);
@@ -29211,7 +29448,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const id = card.dataset.id;
         const own = controlByKey[key].get(soundOf(id).instrument);
         const edits = { ...editsOf(id) };
-        if (value === own) delete edits[key];
+        if (JSON.stringify(value) === JSON.stringify(own)) delete edits[key];
         else edits[key] = value;
         rhythms.setEdits(id, edits);
         updatePlaying();
@@ -29232,7 +29469,10 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const { instrument } = soundOf(card.dataset.id);
         const drum = isDrumKind(card);
         const shown = controls.filter(c => !c.applies || c.applies(instrument, drum));
-        groups.innerHTML = [...new Set(shown.map(c => c.group))].map(group => `<section class="sound-edit-group"><h4>${group}</h4>${shown.filter(c => c.group === group).map(c => `
+        groups.innerHTML = [...new Set(shown.map(c => c.group))].map(group => `<section class="sound-edit-group"><h4>${group}${group === "Source" ? `<span class="source-kind">${source.kindOf(instrument)}</span>` : ""}</h4>${shown.filter(c => c.group === group).map(c => c.widget ? `
+          <div class="sound-edit-row widget-row" data-key="${c.key}" title="${c.tip}"><span>${c.label}</span><div class="source-widget">${c.widget.html()}</div>
+            <button type="button" class="row-reset" title="Back to this sound's own setting" aria-label="Reset ${c.label}">↺</button>
+          </div>` : `
           <div class="sound-edit-row" data-key="${c.key}" title="${c.tip}"><span>${c.label}</span>
             ${c.choices ? `<select>${c.choices.map(([, word], k) => `<option value="${k}">${word}</option>`).join("")}</select><span></span>`
                 : `<input type="range" min="0" max="${stepsOf(c)}" step="1"><output></output>`}
@@ -29243,6 +29483,11 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
             const row = groups.querySelector(`[data-key="${control.key}"]`);
             const input = row.querySelector("input, select");
             const reset = row.querySelector(".row-reset");
+            if (control.widget) {
+                control.widget.connect(row.querySelector(".source-widget"), { set: value => setValue(control.key, value), keep, hear: () => { if (!isPlaying(listen)) listen.click(); } });
+                reset.addEventListener("click", () => { setValue(control.key, control.get(soundOf(card.dataset.id).instrument)); keep(); });
+                return { control, row, reset };
+            }
             input.addEventListener("input", () => setValue(control.key, control.choices ? Number(input.value) : valueAt(control, soundOf(card.dataset.id).instrument, Number(input.value))));
             input.addEventListener("change", keep);
             reset.addEventListener("click", () => { setValue(control.key, control.get(soundOf(card.dataset.id).instrument)); keep(); });
@@ -29287,9 +29532,58 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
 
     return {
         setUpCard, open, instrumentOf, fineTune, isEdited, showButton,
+        // Whether what makes the tone was changed, so the sound's measured loudness no longer holds.
+        hasNewSource: id => source.controls.some(({ key }) => key in editsOf(id)),
         // The button playing the card's sound now, in this window or on the card; null when none does.
         playingButton: target => [target === card ? listen : null, target.querySelector(".listen")].find(button => button && isPlaying(button)) ?? null,
     };
+};
+const loudnessMeter = function loudnessMeter(Song, Synth) {
+    const sampleRate = 44100;
+
+    function render(songText) {
+        const song = new Song(songText);
+        const synth = new Synth(song);
+        synth.samplesPerSecond = sampleRate;
+        synth.loopRepeatCount = 0;
+        synth.initModFilters(song);
+        synth.computeLatestModValues();
+        synth.warmUpSynthesizer(song);
+        const frames = Math.min(sampleRate * 12, Math.ceil(synth.getTotalSamples(true, true, 0)));
+        const left = new Float32Array(frames), right = new Float32Array(frames);
+        synth.synthesize(left, right, frames);
+        return [left, right];
+    }
+
+    function biquad(input, [b0, b1, b2, a1, a2]) {
+        const output = new Float32Array(input.length);
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < input.length; i++) {
+            const y = b0 * input[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1; x1 = input[i]; y2 = y1; y1 = y;
+            output[i] = y;
+        }
+        return output;
+    }
+    // K-weighting at 44.1 kHz (ITU-R BS.1770): a high shelf, as the ear hears high sounds as louder, then a high-pass for the deepest lows.
+    const highShelf = [1.53084, -2.65097, 1.16916, -1.66365, 0.71259];
+    const highPass = [1, -2, 1, -1.98916, 0.98919];
+
+    // Loudness in LUFS while the sound plays: the average K-weighted power of 400 ms blocks, leaving out the silent ones. null when silent.
+    function loudness(songText) {
+        const [left, right] = render(songText).map(channel => biquad(biquad(channel, highShelf), highPass));
+        const block = Math.round(sampleRate * 0.4), step = Math.round(sampleRate * 0.1);
+        const powers = [];
+        for (let start = 0; start + block <= left.length; start += step) {
+            let power = 0;
+            for (let i = start; i < start + block; i++) power += left[i] * left[i] + right[i] * right[i];
+            powers.push(power / block);
+        }
+        const heard = powers.filter(power => -0.691 + 10 * Math.log10(power) > -60);
+        if (heard.length === 0) return null;
+        return Math.round((-0.691 + 10 * Math.log10(heard.reduce((a, b) => a + b, 0) / heard.length)) * 10) / 10;
+    }
+    return loudness;
 };
 const soundRhythmsClient = function soundRhythmsClient({ state, save, beatTools, soundOf, menuSong, menuName, replay, playingSong, playhead, tryNote, onChange, soundOptions, cardById, openCard }) {
     const tools = (function rhythmTools({ grooves, percussions, cymbals }) {
@@ -31808,7 +32102,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
 (function dragScrollClient() {
     // Moving less than this many pixels is still a click.
     const threshold = 6;
-    const interactive = "button, a, input, select, textarea, label, summary, audio, video, iframe, [contenteditable], [role=slider], .melody-area, #rail";
+    const interactive = "button, a, input, select, textarea, label, summary, audio, video, iframe, [contenteditable], [role=slider], .melody-area, .source-bars, #rail";
     let drag = null;
     // Momentum: below this speed (pixels per millisecond) a release just stops; the slide loses this share of its speed every 16 ms.
     const minFlick = 0.6;
@@ -32581,6 +32875,13 @@ const kindHeadingsClient = function kindHeadingsClient() {
         return song.toBase64String();
     }
 
+    // Measuring a song takes a moment, so each is done once.
+    const measureLoudness = loudnessMeter(beepbox.Song, beepbox.Synth);
+    const loudnesses = new Map();
+    function loudnessOf(songText) {
+        if (!loudnesses.has(songText)) loudnesses.set(songText, measureLoudness(songText));
+        return loudnesses.get(songText);
+    }
     // The song with only this sound as it is now: its ✎ edits, and its own rhythm or melody when one is chosen.
     const linkNow = card => soundRhythms.chosen(card.dataset.id) ? soundRhythms.songText(card) : tunedLink(card);
 
@@ -32612,7 +32913,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const editorPanel = editorPanelClient({ songBox, muted: settings.muted, onMutedPlay: settings.warnIfMuted });
     const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: linkNow });
     const soundMenu = soundMenuClient({ cards, tools, soundOf: tunedSoundOf, linkOf: tunedLink, editKey: card => JSON.stringify([soundRhythms.editsOf(card.dataset.id), card.dataset.version]), fineTune: soundEdit.fineTune, play, stop: stopListening, isPlaying: button => playingButton === button, extraGainDb: soundVolume.gainDb,
-        rhythms: soundRhythms, onRhythm: card => { showOwnRhythm(card); save(); } });
+        rhythms: soundRhythms, onRhythm: card => { showOwnRhythm(card); save(); }, measured: (card, songText) => soundEdit.hasNewSource(card.dataset.id) ? loudnessOf(songText) : undefined });
     // A track or beat replaces the song in the editor; the editor keeps the old one in its song recovery, but asking first avoids a surprise.
     const songEditor = {
         open(text, name) {
@@ -32697,6 +32998,21 @@ const kindHeadingsClient = function kindHeadingsClient() {
         soundRhythms.choose(id, null);
         soundRhythms.setEdits(id, {});
     }
+    // A new sound starts with the loudness of the one it was made from. Its own is measured once its card is on the page, a pattern at a time so the page stays usable.
+    async function measureOwn(id) {
+        const card = cardById(id);
+        const levels = {};
+        for (const [pattern, songText] of Object.entries(soundMenu.songTexts(card))) {
+            await new Promise(resolve => setTimeout(resolve, 30));
+            levels[pattern] = loudnessOf(songText);
+        }
+        // It was changed again, or its card replaced, in the meantime.
+        if (cardById(id) !== card) return;
+        card.dataset.levels = JSON.stringify(levels);
+        state.ownSounds = state.ownSounds.map(own => own.id === id ? { ...own, levels } : own);
+        soundMenu.refresh(card);
+        save();
+    }
     const saveSound = saveSoundClient({
         state, rolesFor: ownCards.rolesFor, names: () => cards.map(card => card.dataset.name), showOwn: () => pages.go({ kind: "own" }),
         soundNow(card) {
@@ -32714,6 +33030,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
             addCard(sound);
             showAddButtons(songBox.songText());
             save();
+            measureOwn(sound.id);
         },
         change(sound, card) {
             if (playingButton) stopListening();
@@ -32725,6 +33042,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
             addCard(sound);
             showAddButtons(songBox.songText());
             save();
+            measureOwn(sound.id);
         },
     });
     document.querySelector("#own-empty .go-originals").addEventListener("click", () => pages.go({ kind: "originals" }));

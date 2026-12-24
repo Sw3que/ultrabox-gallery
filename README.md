@@ -71,17 +71,29 @@ Make sounds of your own, starting from a basic one:
 
 1. Open **UltraBox originals** in the menu, under **Custom sound**. These are the 202 sounds that come with UltraBox, unedited and in the editor's groups. Their cards have a dashed edge.
 2. Press **✎ Create** on one you like, and **▶ Listen** in the window that opens.
-3. Move the sliders until it sounds right. The **Melody** tab (**Rhythm** for drums) changes the notes it plays.
+3. Change it until it sounds right, starting with **Source** at the top (see below). The **Melody** tab (**Rhythm** for drums) changes the notes it plays.
 4. Give it a name and a type, and press **Save as my sound**.
 
 Your sound gets its own card under **My sounds**, and also appears in **All sounds** and under its type. It works like every other sound: make it a favourite, add it to your song, or pick it in a loop. To change it later, press **✎** on its card and then **Save changes**. The **✎** window of every other sound can save a copy as your own sound too.
+
+### Source: what makes the tone
+
+What you find under **Source** depends on how the sound is made:
+
+- **Wave**: a shape that repeats. Click a picture to hear it; round shapes sound soft, sharp corners sound bright. The list runs from soft to very bright. Some sounds let you draw the wave yourself.
+- **Overtones** and **Frequencies**: bars you draw with the mouse or your finger. More bars on the right sound brighter. **Start from** gives you a ready-made shape.
+- **Noise**: the kind of hiss, for drums and effects.
+- **Layers**, **Spread** and **Saw or pulse**: for big supersaw sounds, which stack seven waves. Half of *Spread* is wide; near the end it turns sour.
+- **Bite** and **Roughness**: for FM sounds, where waves bend each other. Less is round and soft, more is metallic.
+- **Doubling**: adds a second copy, slightly out of tune or at another note, for a wider sound.
 
 **Imported sounds** is still empty.
 
 ## Editing a sound
 
-**✎** on a sound opens its edit window, with simple sliders instead of UltraBox's full set of settings:
+**✎** on a sound opens its edit window, with simple controls instead of UltraBox's full set of settings:
 
+- **Source**: what makes the tone, see [Source](#source-what-makes-the-tone).
 - **Tone**: *Brightness* (darker or brighter) and *Bass cut* (take away boom and mud).
 - **Shape**: *Soft start* (how slowly each note fades in) and *Tail* (how long it rings on after the note ends).
 - **Space**: *Room* (reverb), *Echo*, *Echo timing* and *Left / right*.
