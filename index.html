@@ -496,6 +496,29 @@
   .source-shapes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); }
   .source-shapes button { padding: 2px 10px; border-radius: 999px; font-size: calc(12px * var(--text-scale, 1)); }
 
+  .movement-list { display: flex; flex-direction: column; gap: 8px; }
+  .movement-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 6px 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .movement-row .source-kind { display: none; }
+  .movement-row select { background: var(--card); }
+  .movement-curve { width: 74px; height: 44px; grid-row: 1 / 3; grid-column: 1; fill: none; stroke: var(--accent); stroke-width: 1.6; }
+  .movement-row .move-what { grid-area: 1 / 2; }
+  .movement-row .move-how { grid-area: 1 / 3; }
+  .movement-row .move-speed { grid-area: 2 / 2; }
+  .movement-row .move-far { grid-area: 2 / 3; }
+  .movement-row .move-remove { grid-area: 1 / 4 / 3 / 4; border: none; background: none; padding: 4px 6px; color: var(--muted); }
+  .movement-row .move-remove:hover { color: var(--danger); }
+  /* On a phone the picture and ✕ get a line of their own, so the boxes are wide enough to read. */
+  @media (max-width: 560px) {
+    .movement-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); padding: 6px 8px 8px; }
+    .movement-curve { grid-area: 1 / 1; height: 32px; }
+    .movement-row .move-remove { grid-area: 1 / 2; justify-self: end; }
+    .movement-row .move-what { grid-area: 2 / 1; }
+    .movement-row .move-how { grid-area: 2 / 2; }
+    .movement-row .move-speed { grid-area: 3 / 1; }
+    .movement-row .move-far { grid-area: 3 / 2; }
+  }
+  .movement-none { margin: 0; font-size: calc(13px * var(--text-scale, 1)); color: var(--muted); }
+
 
   .sound-rhythm { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
   .sound-rhythm[hidden] { display: none; }
@@ -27248,6 +27271,7 @@
   <ul>
     <li><b>UltraBox originals</b> are the 202 basic sounds that come with UltraBox, on cards with a dashed edge. Press <b>✎ Create</b> on one, move the sliders, give it a name and a type, and press <b>Save as my sound</b>. The original stays as it was.</li>
     <li><b>Source</b>, at the top of the window, is what makes the tone, and differs per sound: pick a wave or a kind of noise, draw bars, or move sliders such as Bite and Spread. Click a wave to hear it at once. The waves run from soft to very bright.</li>
+    <li><b>Movement</b> is what changes while a note plays, as sentences you choose: Brightness, Opens, slow, up to bright. <b>+ Add movement</b> adds one, <b>✕</b> takes one away, and the buttons beside it (Pluck, Wobble bass, Pitch drop...) are ready-made ideas to start from.</li>
     <li>Any other sound can be a start too: its <b>✎</b> window has the same form.</li>
     <li>Your sound gets its own card under <b>My sounds</b>, with a coloured edge. It is also in All sounds, under its type, and in the sound lists of loops and songs. <b>Save changes</b> in its ✎ window keeps new settings, a new name or another type.</li>
     <li>Originals stay out of All sounds. One you mark with ☆ also shows in Favourite sounds and in the sound lists. <b>Imported sounds</b> is still empty.</li>
@@ -29247,6 +29271,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const algorithm = i.customAlgorithm ?? (i.type === "FM" ? C.algorithms : C.algorithms6Op).find(({ name }) => name === i.algorithm);
         return i.operators.slice(algorithm.carrierCount);
     }
+    // The numbers of the ones that are switched on; none for another kind of sound.
+    const bendersAt = i => /^FM/.test(i.type) ? benders(i).filter(operator => operator.amplitude > 0).map(operator => i.operators.indexOf(operator)) : [];
 
     const controls = [
         { key: "wave", label: "Wave", tip: "The shape that repeats for every note. It decides the basic colour of the sound: round shapes are soft, sharp corners are bright and buzzy.",
@@ -29287,8 +29313,280 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
           widget: listPicker([["Most used", doublings.filter(({ common }) => common)], ["More", doublings.filter(({ common }) => !common)]], false) },
     ].map(control => ({ group, ...control }));
 
-    return { controls, kindOf: i => kinds[i.type] ?? null };
+    return { controls, kindOf: i => kinds[i.type] ?? null, bendersAt };
 })();
+    const movement = (function soundMovementControl({ bendersAt }) {
+    const C = beepbox.Config;
+    const defaultTop = 4000;
+    const defaultPitch = 12;
+    const effects = i => [].concat(i.effects ?? []);
+    const hasEffect = (i, name) => effects(i).includes(name);
+    const setEffect = (i, name, on) => { const rest = effects(i).filter(effect => effect !== name); i.effects = on ? [...rest, name] : rest; };
+
+    // ---- What moves ----
+    const isLowPass = point => point.type === "low-pass";
+    const filterPoints = i => hasEffect(i, "note filter") && !i.noteFilterType ? i.noteFilter ?? [] : [];
+    // UltraBox's simple filter has 11 steps, half an octave apart.
+    const simpleHz = step => 8000 * 2 ** ((step - 10) / 2);
+    const topOf = i => !hasEffect(i, "note filter") ? null : i.noteFilterType ? Math.round(simpleHz(i.noteSimpleCut)) : filterPoints(i).find(isLowPass)?.cutoffHz ?? null;
+    const isFilter = row => row.target.startsWith("noteFilter");
+    const isPitch = row => row.target === "pitchShift";
+
+    // Moving every point of a filter would also move the bass cut or the vowels in it, so then only its low-pass moves.
+    function brightnessRow(i) {
+        const points = filterPoints(i);
+        if (points.every(isLowPass)) return [{ target: "noteFilterAllFreqs" }];
+        const index = points.findIndex(isLowPass);
+        return [{ target: "noteFilterFreq", index: index < 0 ? points.length : index }];
+    }
+    const moving = target => () => [{ target }];
+    // targets(instrument): what one sentence moves. applies: whether it would be heard on this sound.
+    const things = [
+        { id: "brightness", label: "Brightness", applies: () => true, targets: brightnessRow },
+        { id: "volume", label: "Volume", applies: () => true, targets: moving("noteVolume") },
+        { id: "pitch", label: "Pitch", applies: () => true, targets: moving("pitchShift") },
+        { id: "bite", label: "Bite", applies: i => bendersAt(i).length > 0, targets: i => bendersAt(i).map(index => ({ target: "operatorAmplitude", index })) },
+        { id: "roughness", label: "Roughness", applies: i => i.feedbackAmplitude > 0, targets: moving("feedbackAmplitude") },
+        { id: "layers", label: "Layers", applies: i => i.type === "supersaw" && i.dynamism > 0, targets: moving("supersawDynamism") },
+        { id: "spread", label: "Spread", applies: i => i.type === "supersaw" && i.dynamism > 0 && i.spread > 0, targets: moving("supersawSpread") },
+        { id: "sawPulse", label: "Saw or pulse", applies: i => i.type === "supersaw" && i.shape > 0, targets: moving("supersawShape") },
+        { id: "pulseWidth", label: "Pulse width", applies: i => i.type === "PWM" || i.type === "supersaw" && i.shape > 0, targets: moving("pulseWidth") },
+        { id: "ring", label: "Ring", applies: i => i.type === "Picked String", targets: moving("stringSustain") },
+        { id: "doubling", label: "Doubling", applies: i => i.unison !== undefined && i.unison !== "none", targets: moving("unison") },
+        { id: "wobble", label: "Wobble", applies: i => hasEffect(i, "vibrato") && i.vibrato !== "none", targets: moving("vibratoDepth") },
+    ];
+    const thingOf = id => things.find(thing => thing.id === id);
+    // Movements some sounds have that are not offered for a new sentence.
+    function oddLabel({ target, index }) {
+        const words = { operatorFrequency: `Pitch of wave ${index + 1}`, operatorAmplitude: `Strength of wave ${index + 1}`, noteFilterFreq: `Filter point ${index + 1}`, detune: "Tuning", decimalOffset: "Pulse width, fine" };
+        return words[target] ?? target;
+    }
+
+    // The sentences: each covers one or more of the rows, as Bite moves every bending wave at once.
+    function sentencesOf(rows, i) {
+        const sentences = [];
+        const benders = bendersAt(i);
+        const simple = Object.fromEntries(things.filter(({ id }) => id !== "bite" && id !== "brightness").map(thing => [thing.targets(i)[0].target, thing.id]));
+        rows.forEach((row, at) => {
+            if (row.target === "operatorAmplitude" && benders.includes(row.index)) {
+                const same = sentences.find(sentence => sentence.id === "bite" && sentence.envelope === row.envelope && !sentence.rows.some(k => rows[k].index === row.index));
+                if (same) same.rows.push(at);
+                else sentences.push({ id: "bite", envelope: row.envelope, rows: [at] });
+                return;
+            }
+            const isBrightness = row.target === "noteFilterAllFreqs" || row.target === "noteFilterFreq" && (filterPoints(i)[row.index] === undefined || isLowPass(filterPoints(i)[row.index]));
+            sentences.push({ id: isBrightness ? "brightness" : simple[row.target] ?? null, envelope: row.envelope, rows: [at] });
+        });
+        for (const sentence of sentences) {
+            const covered = sentence.rows.map(at => rows[at]);
+            sentence.label = sentence.id === null ? oddLabel(covered[0])
+                : sentence.id === "bite" && covered.length < benders.length ? `Bite of wave ${covered.map(({ index }) => index + 1).join(" and ")}` : thingOf(sentence.id).label;
+        }
+        return sentences;
+    }
+
+    // ---- How it moves ----
+    // Families of UltraBox's envelopes by their type number (EnvelopeType in SynthConfig.ts). done: seconds until the change is nearly over.
+    // at(speed, seconds, beats): how much is left of the setting, 0 to 1 (2 for punch), as UltraBox computes it; only the pictures use it.
+    const families = [
+        { id: "grow", type: 5, label: "Builds up", at: (s, t) => 1 - 1 / (1 + t * s), done: s => 9 / s, words: { brightness: "Opens", volume: "Fades in", pitch: "Slides away from the note" } },
+        { id: "climb", type: 12, label: "Builds up evenly", at: (s, t) => Math.min(1, t * s / 16), done: s => 16 / s, words: { brightness: "Opens evenly", volume: "Fades in evenly", pitch: "Slides away evenly" } },
+        { id: "fall", type: 8, label: "Fades away", at: (s, t) => 2 ** (-s * t), done: s => 3.3 / s, words: { brightness: "Closes", volume: "Fades out", pitch: "Slides to the note" } },
+        { id: "drop", type: 4, label: "Drops, then lingers", at: (s, t) => 1 / (1 + t * s), done: s => 9 / s, words: { brightness: "Closes, then lingers", pitch: "Drops to the note, then lingers" } },
+        { id: "even", type: 11, label: "Fades away evenly", at: (s, t) => Math.max(0, 1 - t * s / 16), done: s => 16 / s, words: { brightness: "Closes evenly", volume: "Fades out evenly", pitch: "Slides to the note evenly" } },
+        { id: "updown", type: 3, label: "Builds up, then drops", at: (s, t) => { const top = 0.25 / Math.sqrt(s); return t < top ? t / top : 1 / (1 + (t - top) * s); }, done: s => 0.25 / Math.sqrt(s) + 9 / s, words: { brightness: "Opens, then closes" } },
+        { id: "punch", type: 2, label: "Extra at the start", at: (s, t) => Math.max(1, 2 - 10 * t) },
+        { id: "pulse", type: 6, label: "Pulses", at: (s, t, b) => 0.5 - Math.cos(2 * Math.PI * b * s) / 2, perBeat: true },
+        { id: "gentle", type: 7, label: "Pulses gently", at: (s, t, b) => 0.75 - Math.cos(2 * Math.PI * b * s) / 4, perBeat: true },
+        { id: "flutter", type: 9, label: "Flutters and fades", at: (s, t, b) => Math.max(0, 1 / (1 + t * (s - (0.5 - Math.cos(b * s) / 2) * s / 1.5))), done: s => 9 / s },
+        { id: "blip", type: 13, label: "Only at the very start", at: (s, t) => t < 0.25 / Math.sqrt(s) ? 1 : 0, done: s => 0.25 / Math.sqrt(s) },
+        { id: "loudness", type: 0, label: "Follows how loud each note is", at: () => 1 },
+        { id: "still", type: 1, label: "Stays the same", at: () => 1 },
+    ];
+    const envelopes = Array.from(C.envelopes);
+    const envelopeNamed = name => envelopes.find(envelope => envelope.name === name);
+    const familyOf = name => families.find(({ type }) => type === envelopeNamed(name).type);
+    // One envelope per speed, fastest first; UltraBox has a few twins.
+    const speedsOf = family => envelopes.filter(({ type }) => type === family.type).sort((a, b) => b.speed - a.speed).filter((envelope, k, list) => k === 0 || list[k - 1].speed !== envelope.speed);
+    const howLabel = (family, id) => family.words?.[id] ?? family.label;
+    function speedLabel(family, { speed }) {
+        if (family.perBeat) return speed === 1 ? "once per beat" : `${speed} times per beat`;
+        const seconds = family.done(speed);
+        const word = seconds < 0.1 ? "very fast" : seconds < 0.4 ? "fast" : seconds < 1.3 ? "medium" : seconds < 4.6 ? "slow" : "very slow";
+        return `${word} · ${seconds < 0.1 ? seconds.toFixed(2) : seconds.toFixed(1)} s`;
+    }
+    // The nearest speed of another family, so changing what a sentence says keeps its pace.
+    function nearestIn(family, name) {
+        const speeds = speedsOf(family);
+        const from = familyOf(name);
+        if (family.perBeat) return (from.perBeat && speeds.find(({ speed }) => speed === envelopeNamed(name).speed) || speeds.find(({ speed }) => speed === 2)).name;
+        if (!family.done || !from.done) return speeds[Math.floor((speeds.length - 1) / 2)].name;
+        const wanted = Math.log(from.done(envelopeNamed(name).speed));
+        return speeds.reduce((best, envelope) => Math.abs(Math.log(family.done(envelope.speed)) - wanted) < Math.abs(Math.log(family.done(best.speed)) - wanted) ? envelope : best).name;
+    }
+    // The first two seconds of a note, at 120 beats per minute.
+    function curve(name) {
+        const family = familyOf(name);
+        const points = Array.from({ length: 75 }, (_, x) => {
+            const seconds = 2 * x / 74;
+            const value = family.at(envelopeNamed(name).speed, seconds, 2 * seconds) / (family.id === "punch" ? 2 : 1);
+            return `${x === 0 ? "M" : "L"}${x} ${(41 - 38 * value).toFixed(1)}`;
+        });
+        return `<svg class="movement-curve" viewBox="0 0 74 44" role="img" aria-label="The first two seconds of a note"><title>The first two seconds of a note</title><path d="${points.join("")}"/></svg>`;
+    }
+
+    // ---- How far it goes ----
+    const tops = [[500, "dark"], [1000, "soft"], [2000, "medium"], [4000, "bright"], [8000, "very bright"], [16000, "fully open"]];
+    const pitches = [[12, "an octave higher"], [7, "7 semitones higher"], [5, "5 semitones higher"], [2, "2 semitones higher"], [-2, "2 semitones lower"], [-5, "5 semitones lower"], [-7, "7 semitones lower"], [-12, "an octave lower"]];
+    const hz = value => value >= 1000 ? `${+(value / 1000).toFixed(1)} kHz` : `${Math.round(value)} Hz`;
+    // The usual choices, and the sound's own when it is another one.
+    const withOwn = (choices, value, label) => choices.some(([choice]) => choice === value) ? choices : [[value, label], ...choices];
+    const pitchNow = i => hasEffect(i, "pitch shift") ? (i.pitchShiftSemitones ?? 12) - 12 : 0;
+
+    function farChoices(id, value, i) {
+        if (id === "brightness" && value.top !== null) return { list: withOwn(tops, value.top, hz(value.top)).map(([top, word]) => [top, word === hz(top) ? `up to ${word}` : `up to ${word} · ${hz(top)}`]), now: value.top };
+        if (id !== "pitch") return null;
+        const now = pitchNow(i);
+        return { list: withOwn(pitches, now, now === 0 ? "no distance" : `${+Math.abs(now).toFixed(1)} semitones ${now > 0 ? "higher" : "lower"}`), now };
+    }
+
+    // ---- Ready-made ideas: they replace the sentences about the same thing ----
+    const ideas = [
+        { name: "Pluck", tip: "Each note starts bright and loud and dies away, like a plucked string", parts: [["volume", "decay 2"], ["brightness", "twang 2"]] },
+        { name: "Slow opening", tip: "Each note starts dark and gets brighter", parts: [["brightness", "swell 2"]] },
+        { name: "Fade in", tip: "Each note swells up from nothing", parts: [["volume", "swell 1"]] },
+        { name: "Wobble bass", tip: "The brightness opens and shuts twice per beat", parts: [["brightness", "tremolo2"]] },
+        { name: "Pulse", tip: "The volume dips gently, twice per beat", parts: [["volume", "tremolo5"]] },
+        { name: "Pitch drop", tip: "Each note falls quickly from an octave higher, as in a kick drum", parts: [["pitch", "twang 1"]] },
+    ];
+
+    const get = i => {
+        const rows = (i.envelopes ?? []).filter(({ target }) => target !== "none").map(({ target, index, envelope }) => ({ target, ...(index === undefined ? {} : { index }), envelope }));
+        return { rows, top: topOf(i), pitch: rows.some(isPitch) ? pitchNow(i) : null };
+    };
+    function set(i, { rows, top, pitch }) {
+        const hadPitch = (i.envelopes ?? []).some(isPitch);
+        i.envelopes = rows.map(row => ({ ...row }));
+        if (rows.some(isFilter) && top !== null) {
+            if (!hasEffect(i, "note filter")) {
+                setEffect(i, "note filter", true);
+                Object.assign(i, { noteFilterType: false, noteFilter: [] });
+            }
+            if (i.noteFilterType) i.noteSimpleCut = Math.max(0, Math.min(C.filterSimpleCutRange - 1, Math.round(10 + 2 * Math.log2(top / 8000))));
+            else {
+                const lowPass = (i.noteFilter ?? []).find(isLowPass);
+                i.noteFilter = lowPass ? i.noteFilter.map(point => point === lowPass ? { ...point, cutoffHz: top } : point) : [...i.noteFilter ?? [], { type: "low-pass", cutoffHz: top, linearGain: 0.7071 }];
+                // UltraBox keeps a copy of the filter for songs that switch between several.
+                if (i.noteSubFilters0) i.noteSubFilters0 = i.noteFilter;
+            }
+        }
+        if (rows.some(isPitch) && pitch !== null) {
+            setEffect(i, "pitch shift", true);
+            i.pitchShiftSemitones = 12 + Math.round(pitch);
+        } else if (hadPitch && !rows.some(isPitch)) setEffect(i, "pitch shift", false);
+    }
+
+    const widget = {
+        html: () => `<div class="movement-list"></div><div class="source-shapes"><button type="button" class="move-add">+ Add movement</button> Ideas ${ideas.map(({ name, tip }, k) => `<button type="button" data-idea="${k}" title="${tip}">${name}</button>`).join("")}</div>`,
+        // own() gives the sound's instrument without edits, now() with them.
+        connect(box, { set: put, keep, hear, own, now }) {
+            const list = box.querySelector(".movement-list");
+            const valueNow = () => { const value = JSON.parse(box.dataset.value); return { ...value, pitch: value.rows.some(isPitch) ? pitchNow(now()) : null }; };
+            // The amount of a pitch movement is saved here, so the Pitch slider's own edit goes.
+            const change = value => { put(value, ["pitch"].filter(() => value.rows.some(isPitch))); keep(); hear(); };
+
+            // rows with the ones at the places in at replaced by a sentence about id (none when id is null).
+            function withSentence(value, at, id, envelope) {
+                const instrument = now();
+                const added = id === null ? [] : thingOf(id).targets(instrument).map(target => ({ ...target, envelope }));
+                const place = at.length > 0 ? at[0] : value.rows.length;
+                const rows = value.rows.flatMap((row, k) => [...(k === place ? added : []), ...(at.includes(k) ? [] : [row])]);
+                if (place >= value.rows.length) rows.push(...added);
+                const next = { ...value, rows };
+                next.top = !rows.some(isFilter) ? topOf(own()) : id === "brightness" && value.top === null ? defaultTop : value.top;
+                next.pitch = !rows.some(isPitch) ? null : value.pitch ?? (pitchNow(instrument) || defaultPitch);
+                return next;
+            }
+            const sentences = () => sentencesOf(valueNow().rows, now());
+            const fits = value => value.rows.length <= C.maxEnvelopeCount;
+
+            box.querySelector(".move-add").addEventListener("click", () => {
+                const used = sentences().map(({ id }) => id);
+                const id = ["brightness", "volume", "pitch"].find(thing => !used.includes(thing)) ?? "volume";
+                const next = withSentence(valueNow(), [], id, { brightness: "swell 2", volume: "decay 2", pitch: "twang 1" }[id]);
+                if (fits(next)) change(next);
+            });
+            for (const button of box.querySelectorAll("[data-idea]")) button.addEventListener("click", () => {
+                let value = valueNow();
+                for (const [id, envelope] of ideas[button.dataset.idea].parts) {
+                    const about = sentencesOf(value.rows, now()).filter(sentence => sentence.id === id).flatMap(({ rows }) => rows);
+                    value = withSentence(value, about, id, envelope);
+                }
+                if (fits(value)) change(value);
+            });
+            list.addEventListener("change", event => {
+                const at = Number(event.target.closest(".movement-row").dataset.at);
+                const sentence = sentences()[at];
+                const value = valueNow();
+                const field = [...event.target.classList].find(name => name.startsWith("move-"));
+                const chosen = event.target.value;
+                const withEnvelope = envelope => ({ ...value, rows: value.rows.map((row, k) => sentence.rows.includes(k) ? { ...row, envelope } : row) });
+                const next = field === "move-what" ? withSentence(value, sentence.rows, chosen, sentence.envelope)
+                    : field === "move-how" ? withEnvelope(nearestIn(families.find(({ id }) => id === chosen), sentence.envelope))
+                    : field === "move-speed" ? withEnvelope(chosen)
+                    : sentence.id === "pitch" ? { ...value, pitch: Number(chosen) } : { ...value, top: Number(chosen) };
+                if (fits(next)) change(next);
+                else widget.draw(box, valueNow(), now(), true);
+                // The rows are drawn again; the keyboard stays on the same box.
+                list.querySelector(`.movement-row[data-at="${at}"] .${field}`)?.focus();
+            });
+            list.addEventListener("click", event => {
+                if (!event.target.closest(".move-remove")) return;
+                const sentence = sentences()[Number(event.target.closest(".movement-row").dataset.at)];
+                change(withSentence(valueNow(), sentence.rows, null));
+            });
+        },
+        // instrument: the sound with its edits.
+        draw(box, value, instrument, again = false) {
+            box.dataset.value = JSON.stringify(value);
+            const offered = things.filter(thing => thing.applies(instrument));
+            const shown = sentencesOf(value.rows, instrument).map(sentence => ({ ...sentence, far: farChoices(sentence.id, value, instrument) }));
+            const drawn = JSON.stringify([shown, offered.map(({ id }) => id)]);
+            if (drawn === box.dataset.drawn && !again) return;
+            box.dataset.drawn = drawn;
+            box.querySelector(".move-add").disabled = value.rows.length >= C.maxEnvelopeCount;
+            const select = (name, title, options, chosen) => {
+                const made = Object.assign(document.createElement("select"), { className: name, title });
+                made.setAttribute("aria-label", title);
+                made.append(...options.map(([option, text]) => new Option(text, option)));
+                made.value = chosen;
+                return made;
+            };
+            const none = Object.assign(document.createElement("p"), { className: "movement-none", textContent: "Nothing moves: a note sounds the same from start to end." });
+            box.querySelector(".movement-list").replaceChildren(...shown.length === 0 ? [none] : shown.map((sentence, at) => {
+                const row = Object.assign(document.createElement("div"), { className: "movement-row", innerHTML: curve(sentence.envelope) });
+                row.dataset.at = at;
+                // A sentence with a name of its own (one wave of an FM sound) keeps it until something else is picked.
+                const whole = offered.some(({ id, label }) => id === sentence.id && label === sentence.label);
+                const what = select("move-what", "What moves", [...(whole ? [] : [["", sentence.label]]), ...offered.map(({ id, label }) => [id, label])], whole ? sentence.id : "");
+                const family = familyOf(sentence.envelope);
+                const hows = families.filter(({ id }) => id === family.id || id !== "still" || sentence.id === "brightness");
+                row.append(what, select("move-how", "How it moves", hows.map(how => [how.id, howLabel(how, sentence.id)]), family.id));
+                if (family.done || family.perBeat) {
+                    const speeds = speedsOf(family);
+                    const own = envelopeNamed(sentence.envelope);
+                    row.append(select("move-speed", "How fast", speeds.map(envelope => [envelope.speed === own.speed ? own.name : envelope.name, speedLabel(family, envelope)]), sentence.envelope));
+                }
+                if (sentence.far) row.append(select("move-far", sentence.id === "pitch" ? "How far from the note" : "How bright it gets", sentence.far.list, String(sentence.far.now)));
+                row.append(Object.assign(document.createElement("button"), { type: "button", className: "move-remove", title: "Take this movement away", ariaLabel: "Take this movement away", textContent: "✕" }));
+                return row;
+            }));
+        },
+    };
+
+    return { key: "movement", group: "Movement", label: "What changes while a note plays", widget, get, set,
+        tip: "Without movement a note sounds the same from start to end. Brightness that opens makes a pad breathe, volume that fades out makes a pluck, brightness that pulses makes a wobble bass." };
+})(source);
     const controls = [
         ...source.controls,
         { key: "brightness", group: "Tone", label: "Brightness", ends: ["Darker", "Brighter"],
@@ -29319,6 +29617,7 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
           set: (i, v) => { i.fadeOutTicks = C.fadeOutTicks[Math.round(v)]; },
           fine: (live, v) => { live.getFadeOutTicks = () => tailTicks(v); },
           show: v => `${percent(v, C.fadeOutTicks.length - 1)} · ${tailWords[Math.round(v)]}` },
+        movement,
         { key: "reverb", group: "Space", label: "Room", ends: ["Dry", "Big hall"],
           tip: "Reverb: the sound of a room around it. More puts it further away; too much makes it washy.", ...amount("reverb", "reverb", C.reverbRange) },
         { key: "echo", group: "Space", label: "Echo", ends: ["None", "Many repeats"],
@@ -29385,6 +29684,15 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         for (const control of controls) if (control.key in edits) control.set(copy, edits[control.key], drum);
         return copy;
     }
+    // What a control stands at before its own edit. A pitch movement brings its own pitch shift, which the Pitch slider then starts from.
+    function ownValue(control, id) {
+        const { instrument } = soundOf(id);
+        const edits = editsOf(id);
+        if (control.key !== "pitch" || !edits.movement) return control.get(instrument);
+        const moved = structuredClone(instrument);
+        movement.set(moved, edits.movement);
+        return control.get(moved);
+    }
     // live is the synth's instrument, loaded from instrumentOf's settings.
     function fineTune(id, live) {
         delete live.getFadeOutTicks;
@@ -29432,8 +29740,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         const original = soundOf(id).instrument;
         const edited = instrumentOf(id, original);
         for (const { control, row, input, output, stored, reset } of rows) {
-            const value = editsOf(id)[control.key] ?? control.get(original);
-            if (control.widget) control.widget.draw(row.querySelector(".source-widget"), value);
+            const value = editsOf(id)[control.key] ?? ownValue(control, id);
+            if (control.widget) control.widget.draw(row.querySelector(".source-widget"), value, edited);
             else input.value = control.choices ? value : positionOf(control, original, value);
             if (output) {
                 output.textContent = control.show(value, edited);
@@ -29455,10 +29763,12 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
         settingsSelect.value = rhythms.settingsChoice(id) ?? "";
     }
     // A value equal to the sound's own is not kept, so moving a slider back to where it started undoes the edit.
-    function setValue(key, value) {
+    // clear: other controls whose edits this value takes over.
+    function setValue(key, value, clear = []) {
         const id = card.dataset.id;
-        const own = controlByKey[key].get(soundOf(id).instrument);
+        const own = ownValue(controlByKey[key], id);
         const edits = { ...editsOf(id) };
+        for (const other of clear) delete edits[other];
         if (JSON.stringify(value) === JSON.stringify(own)) delete edits[key];
         else edits[key] = value;
         rhythms.setEdits(id, edits);
@@ -29495,13 +29805,14 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
             const input = row.querySelector("input, select");
             const reset = row.querySelector(".row-reset");
             if (control.widget) {
-                control.widget.connect(row.querySelector(".source-widget"), { set: value => setValue(control.key, value), keep, hear: () => { if (!isPlaying(listen)) listen.click(); } });
+                control.widget.connect(row.querySelector(".source-widget"), { set: (value, clear) => setValue(control.key, value, clear), keep, hear: () => { if (!isPlaying(listen)) listen.click(); },
+                    own: () => soundOf(card.dataset.id).instrument, now: () => instrumentOf(card.dataset.id, soundOf(card.dataset.id).instrument) });
                 reset.addEventListener("click", () => { setValue(control.key, control.get(soundOf(card.dataset.id).instrument)); keep(); });
                 return { control, row, reset };
             }
             input.addEventListener("input", () => setValue(control.key, control.choices ? Number(input.value) : valueAt(control, soundOf(card.dataset.id).instrument, Number(input.value))));
             input.addEventListener("change", keep);
-            reset.addEventListener("click", () => { setValue(control.key, control.get(soundOf(card.dataset.id).instrument)); keep(); });
+            reset.addEventListener("click", () => { setValue(control.key, ownValue(control, card.dataset.id)); keep(); });
             return { control, row, input, output: row.querySelector("output"), stored: row.querySelector(".stored"), reset };
         });
         showState();
@@ -29543,8 +29854,8 @@ const soundEditClient = function soundEditClient({ cards, state, save, soundOf, 
 
     return {
         setUpCard, open, instrumentOf, fineTune, isEdited, showButton,
-        // Whether what makes the tone was changed, so the sound's measured loudness no longer holds.
-        hasNewSource: id => source.controls.some(({ key }) => key in editsOf(id)),
+        // Whether what makes the tone or how it moves was changed, so the sound's measured loudness no longer holds.
+        changesLoudness: id => [...source.controls, movement].some(({ key }) => key in editsOf(id)),
         // The button playing the card's sound now, in this window or on the card; null when none does.
         playingButton: target => [target === card ? listen : null, target.querySelector(".listen")].find(button => button && isPlaying(button)) ?? null,
     };
@@ -33027,7 +33338,7 @@ const kindHeadingsClient = function kindHeadingsClient() {
     const editorPanel = editorPanelClient({ songBox, muted: settings.muted, onMutedPlay: settings.warnIfMuted });
     const soundVolume = soundVolumeClient({ cards, state, save, soundOf, isPlaying: button => playingButton === button, synth: () => synth, baseLink: linkNow });
     const soundMenu = soundMenuClient({ cards, tools, soundOf: tunedSoundOf, linkOf: tunedLink, editKey: card => JSON.stringify([soundRhythms.editsOf(card.dataset.id), card.dataset.version]), fineTune: soundEdit.fineTune, play, stop: stopListening, isPlaying: button => playingButton === button, extraGainDb: soundVolume.gainDb,
-        rhythms: soundRhythms, onRhythm: card => { showOwnRhythm(card); save(); }, measured: (card, songText) => soundEdit.hasNewSource(card.dataset.id) ? loudnessOf(songText) : undefined });
+        rhythms: soundRhythms, onRhythm: card => { showOwnRhythm(card); save(); }, measured: (card, songText) => soundEdit.changesLoudness(card.dataset.id) ? loudnessOf(songText) : undefined });
     // A track or beat replaces the song in the editor; the editor keeps the old one in its song recovery, but asking first avoids a surprise.
     const songEditor = {
         open(text, name) {

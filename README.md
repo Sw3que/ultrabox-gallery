@@ -87,6 +87,16 @@ What you find under **Source** depends on how the sound is made:
 - **Bite** and **Roughness**: for FM sounds, where waves bend each other. Less is round and soft, more is metallic.
 - **Doubling**: adds a second copy, slightly out of tune or at another note, for a wider sound.
 
+### Movement: what changes while a note plays
+
+Without movement a note sounds the same from start to end. Under **Movement** you build it as a sentence, for example *Brightness*, *Opens*, *slow*, *up to bright*:
+
+- The first box is what moves: brightness, volume, pitch, or something from **Source** such as *Bite* or *Spread*.
+- The second is how: it opens, closes, pulses, or follows how loud each note is. The small picture shows the first two seconds of a note.
+- The others set how fast, and for brightness and pitch how far.
+
+**+ Add movement** adds a sentence and **✕** takes one away. To get going, press one of the ideas: **Pluck**, **Slow opening**, **Fade in**, **Wobble bass**, **Pulse** or **Pitch drop** (for kicks).
+
 **Imported sounds** is still empty.
 
 ## Editing a sound
@@ -94,6 +104,7 @@ What you find under **Source** depends on how the sound is made:
 **✎** on a sound opens its edit window, with simple controls instead of UltraBox's full set of settings:
 
 - **Source**: what makes the tone, see [Source](#source-what-makes-the-tone).
+- **Movement**: what changes while a note plays, see [Movement](#movement-what-changes-while-a-note-plays).
 - **Tone**: *Brightness* (darker or brighter) and *Bass cut* (take away boom and mud).
 - **Shape**: *Soft start* (how slowly each note fades in) and *Tail* (how long it rings on after the note ends).
 - **Space**: *Room* (reverb), *Echo*, *Echo timing* and *Left / right*.
