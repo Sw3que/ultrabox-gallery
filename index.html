@@ -27255,13 +27255,13 @@
   <h3>Loops</h3>
   <ul>
     <li>A <b>loop</b> is a short piece that repeats: drums, bass and sometimes chords or a melody.</li>
-    <li><b>Make a loop</b> plays drums, bass, chords and a melody together. <b>🎲 Surprise me</b> picks new notes and sounds. <b>🔓</b> locks a row you like so it stays, <b>🎲</b> changes only that row, <b>▶</b> plays only that row, and <b>↶</b> brings back what the row had before. The box before a row switches it on or off while the loop keeps playing.</li>
+    <li><b>Make a loop</b> plays drums, bass, chords and a melody together. <b>🎲 Surprise me</b> picks new notes and sounds. <b>🔓</b> locks a row you like so it stays, <b>🎲</b> changes only that row, <b>▶</b> plays only that row, and <b>↶</b> brings back what the row had before. The box before a row switches it on or off, and the number behind it sets its volume, while the loop keeps playing.</li>
     <li><b>Drum sounds</b> opens the kick, the clap and the hats. Each has its own ▶, 🎲 and ↶, and a checkbox that switches it off.</li>
     <li><b>Change</b> limits Surprise me to only the notes or only the sounds. <b>Sounds from</b> switches between your favourites and all sounds.</li>
     <li>A <b>lesson</b> at the top sets up the player and explains every pattern of one row; click a pattern to hear it. <b>Add an instrument</b> puts in percussion, a cymbal, a pad, a second melody, vocals or a riser.</li>
     <li>Your own melodies are at the bottom of the lists for bass, chords and melody, under <b>My melodies</b>; your rhythms are under <b>Drum sounds</b>. The ready-made bass and melody follow chords you made. A saved loop keeps a melody as it was when you saved it.</li>
     <li><b>Save to My loops</b> suggests a name (<b>🎲 Random name</b> gives another) and keeps the loop under <b>My loops</b>. <b>Edit</b> there opens it in Make a loop again.</li>
-    <li>On <b>Ready-made loops</b> you can switch parts on or off, pick another sound for a part, set its volume (-25 to 25) and change the tempo or key. Switching a part on or off does not interrupt a playing loop. <b>▶</b> plays one part alone, and <b>☆</b> beside a part's sound makes that sound a favourite.</li>
+    <li>On <b>Ready-made loops</b> you can switch parts on or off, pick another sound for a part, set its volume (-25 to 25) and change the tempo or key. Switching a part on or off or changing its volume does not interrupt a playing loop. <b>▶</b> plays one part alone, and <b>☆</b> beside a part's sound makes that sound a favourite.</li>
     <li><b>⧉</b> copies a part; every other ready-made loop then shows <b>Paste</b>, to mix that part into it. <b>✕</b> takes a pasted part out again.</li>
   </ul>
   <h3>Songs</h3>
@@ -30887,6 +30887,7 @@ const homeClient = function homeClient({ go, randomSound }) {
 };
 const livePartsClient = function livePartsClient({ tools, play, isPlaying, synth }) {
     // What was started last: { text, song, channels: Map of channel index to { silent, bars, patternCount } } (bars and patternCount as the song has them).
+    // text is the song with every part at volume 0, so it stays the same when only volumes change.
     let playing = null;
 
     // A part that comes in halfway through a hit or short note waits for its next note, as a late kick would be off the beat. Long notes join at once.
@@ -30917,27 +30918,64 @@ const livePartsClient = function livePartsClient({ tools, play, isPlaying, synth
         else comeIn(channel, state);
     }
 
-    // parts: [{ channel, silent }].
+    // The synth sets a new volume in one sample, which clicks on a held note, so a sound that is ringing slides to it over a few of the synth's ticks (about 10 ms each).
+    // Its compute() works out the volume of one tick: mixVolume at the start and mixVolumeDelta per sample.
+    const slideTicks = 5;
+    function setVolume(channel, volume) {
+        const { song } = playing;
+        const [instrument] = song.channels[channel].instruments;
+        if (instrument.volume === volume) return;
+        const ringing = synth().channels[channel]?.instruments[0];
+        const state = playing.channels.get(channel);
+        const from = state.sliding?.now ?? beepbox.Synth.instrumentVolumeToVolumeMult(instrument.volume);
+        const to = beepbox.Synth.instrumentVolumeToVolumeMult(volume);
+        instrument.volume = volume;
+        if (!ringing?.awake) return;
+        const slide = state.sliding = { now: from };
+        const compute = Object.getPrototypeOf(ringing).compute;
+        let tick = 0;
+        ringing.compute = function (...values) {
+            compute.apply(this, values);
+            const samplesPerTick = values[3];
+            if (values[0].song === song) {
+                this.mixVolume = slide.now;
+                slide.now = from + (to - from) * ++tick / slideTicks;
+                this.mixVolumeDelta = (slide.now - this.mixVolume) / samplesPerTick;
+                if (tick < slideTicks) return;
+            }
+            state.sliding = null;
+            delete this.compute;
+        };
+    }
+
+    function setParts(parts) {
+        for (const { channel, silent, volume } of parts) {
+            setVolume(channel, volume);
+            setSilent(channel, silent);
+        }
+    }
+
+    // parts: [{ channel, silent, volume }].
     function start(button, text, parts) {
         play(button, text);
         const { song } = synth();
         playing = { text, song, channels: new Map(parts.map(({ channel }) => [channel, { silent: false, bars: [...song.channels[channel].bars], patternCount: song.channels[channel].patterns.length }])) };
-        for (const { channel, silent } of parts) setSilent(channel, silent);
+        setParts(parts);
     }
 
-    // Goes on playing with these parts silent. Returns false when the song that plays is another one, which then has to be started.
+    // Goes on playing with the parts like this. Returns false when the song that plays is another one, which then has to be started.
     function update(text, parts) {
         if (playing === null || playing.text !== text || synth().song !== playing.song) return false;
-        for (const { channel, silent } of parts) setSilent(channel, silent);
+        setParts(parts);
         return true;
     }
 
     // Plays a beat with choice (beat-song.mjs) holding all its parts, the switched-off ones marked silent. When button plays it already and
-    // parts were only switched on or off, it goes on without a break (all of them off is a silence); else it starts from the beginning.
+    // parts were only switched on or off or got another volume, it goes on without a break (all of them off is a silence); else it starts from the beginning.
     return function playLive(button, beat, choice) {
-        const text = tools.beatSong(beat, choice);
+        const text = tools.beatSong(beat, { ...choice, parts: choice.parts.map(part => ({ ...part, volume: 0 })) });
         const channels = tools.beatSongChannels(choice.parts);
-        const parts = choice.parts.map(({ silent }, i) => ({ channel: channels[i], silent }));
+        const parts = choice.parts.map(({ silent, volume }, i) => ({ channel: channels[i], silent, volume }));
         if (isPlaying(button) && update(text, parts)) return;
         if (parts.every(({ silent }) => silent)) throw new Error("Nothing to play: switch on at least one sound");
         start(button, text, parts);
