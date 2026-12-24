@@ -134,6 +134,7 @@ A **loop** is a short piece of music that repeats. **Make a loop**, in the menu 
 
 - **Surprise me** picks new notes and sounds. Lock a row you like (🔓) and it stays; 🎲 changes only that row. **↶** brings back what that row had before, and **Undo** goes back for the whole loop.
 - **☆** beside a sound makes it a favourite, and **+** puts it in one of your collections.
+- The **box** before a row or drum sound switches it on or off while the loop keeps playing.
 - **▶** plays one row alone. Under **Drum sounds**, the kick, the clap and the hats each have their own ▶, 🎲 (another sound) and ↶, and a checkbox to switch them off.
 - **Change** limits it to only the notes or only the sounds. **Sounds from** switches between your favourites and all sounds.
 - **Why this works**, under the player, explains each pattern you hear.
