@@ -18,7 +18,7 @@ It runs in your browser, on a computer or a phone. There is nothing to download 
 1. Open the gallery and choose **All sounds**, **Ready-made loops** or **All songs**.
 2. Press **Listen** to hear something. Press the button again to stop.
 3. Press **☆** to keep it as a favourite.
-4. Press **Add** to use a sound in your own song, as explained below.
+4. Press **+** (**Add**) to use a sound in your own song, as explained below.
 
 | Word | Meaning |
 |---|---|
