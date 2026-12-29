@@ -93,6 +93,8 @@ You can change any sound and save it as your own.
 
 **Delete** only hides something from your gallery. To get it back, open **Deleted** at the bottom of the menu and press **Restore**.
 
+To sort out many sounds quickly, open **Review sounds** in the menu. It plays one sound at a time, and one key or button deletes it (**←**) or keeps it (**→**).
+
 ## Backup
 
 Your favourites, collections, sounds, loops and edits are stored only in your browser. A backup file keeps them safe, and lets you move them to another device.
